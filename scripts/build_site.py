@@ -145,6 +145,33 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
             + "</script>")
 
 
+SECTION_EYEBROWS = {
+    "getting-started": "Getting started",
+    "documentation": "Documentation",
+    "examples": "Examples",
+    "playground": "Playground",
+    "benchmarks": "Benchmarks",
+}
+
+
+def heading_html(meta: dict[str, str]) -> str:
+    """The page heading, with the optional `heading_accent` part in gold."""
+    heading = html.escape(meta["heading"])
+    accent = meta.get("heading_accent")
+    if accent:
+        escaped = html.escape(accent)
+        if escaped not in heading:
+            sys.exit(f"error: heading_accent not found in heading of {meta['path']}")
+        heading = heading.replace(escaped, f'<span class="accent">{escaped}</span>', 1)
+    return heading
+
+
+def eyebrow_html(meta: dict[str, str]) -> str:
+    """The small gold line above the heading: `eyebrow`, else the section."""
+    text = meta.get("eyebrow") or SECTION_EYEBROWS.get(meta.get("section", ""))
+    return f'<p class="eyebrow">{html.escape(text)}</p>' if text else ""
+
+
 def render(layout: str, meta: dict[str, str], body: str, site_url: str,
            version: str) -> str:
     page_path = meta["path"]
@@ -160,6 +187,8 @@ def render(layout: str, meta: dict[str, str], body: str, site_url: str,
         "{{TITLE}}": html.escape(meta["title"]),
         "{{DESCRIPTION}}": html.escape(meta["description"]),
         "{{HEADING}}": html.escape(meta["heading"]),
+        "{{HEADING_HTML}}": heading_html(meta),
+        "{{EYEBROW}}": eyebrow_html(meta),
         "{{CANONICAL}}": url,
         "{{SITE_URL}}": site_url,
         "{{ROOT}}": root,
