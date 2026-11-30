@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -12,10 +13,23 @@ import '../models/expandable_animation_dismiss_direction.dart';
 import '../models/expandable_animation_gesture_config.dart';
 import '../models/expandable_animation_mode.dart';
 import '../transitions/expandable_animation_route.dart';
+import '../transitions/slot_flights.dart';
+import '../transitions/slot_registry.dart';
 import '../transitions/surface_geometry.dart';
 import 'expandable_animation.dart';
 import 'expandable_animation_scope.dart';
 import 'resolved_expandable_animation.dart';
+
+/// The expanded copy of a flying slot fades in over the first half of the
+/// transition, on top of the collapsed copy.
+final Animatable<double> _kFlightExpandedOpacity =
+    CurveTween(curve: const Interval(0, 0.5));
+
+/// The collapsed copy only fades out once the expanded copy is opaque, so
+/// identical content (such as the same image) never looks translucent.
+final Animatable<double> _kFlightCollapsedOpacity =
+    Tween<double>(begin: 1, end: 0)
+        .chain(CurveTween(curve: const Interval(0.5, 0.6)));
 
 /// The spring used to settle a cancelled dismiss drag back into place.
 const SpringDescription _kSettleSpring = SpringDescription(
@@ -64,6 +78,14 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
   /// The direction the current drag dismisses in, once it has moved.
   ExpandableAnimationDismissDirection? _dragDirection;
 
+  /// Slots registered in the collapsed and expanded layers.
+  final SlotRegistry _collapsedSlots = SlotRegistry();
+  final SlotRegistry _expandedSlots = SlotRegistry();
+
+  /// Tags whose slots are currently drawn as flights (and hidden in place).
+  final ValueNotifier<Set<Object>> _flyingTags =
+      ValueNotifier<Set<Object>>(const <Object>{});
+
   /// Pointers that descendants asked to keep out of the dismiss drag.
   final Set<int> _blockedPointers = <int>{};
   bool _pastThreshold = false;
@@ -90,6 +112,47 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
     _route.config.addListener(_handleConfigChanged);
     _route.capturedThemes.addListener(_handleConfigChanged);
     _route.source.addListener(_handleConfigChanged);
+    _route.animation!.addStatusListener(_handleStatusForSlots);
+    _collapsedSlots.addListener(_handleSlotsChanged);
+    _expandedSlots.addListener(_handleSlotsChanged);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared element slots
+  // ---------------------------------------------------------------------------
+
+  Set<Object> get _pairedTags {
+    final Map<Object, SlotEntry> expanded = _expandedSlots.entries;
+    return <Object>{
+      for (final Object tag in _collapsedSlots.entries.keys)
+        if (expanded.containsKey(tag)) tag,
+    };
+  }
+
+  void _handleSlotsChanged() {
+    if (mounted) {
+      setState(_updateFlyingTags);
+    }
+  }
+
+  void _handleStatusForSlots(AnimationStatus status) {
+    if (mounted) {
+      setState(_updateFlyingTags);
+    }
+  }
+
+  /// Slots fly only while the transition animates (not while fully
+  /// expanded or being dragged) and when the source is still available.
+  void _updateFlyingTags() {
+    final AnimationStatus status = _route.animation!.status;
+    final bool animating =
+        status == AnimationStatus.forward || status == AnimationStatus.reverse;
+    final Set<Object> next = animating && _route.source.value != null
+        ? _pairedTags
+        : const <Object>{};
+    if (!setEquals(next, _flyingTags.value)) {
+      _flyingTags.value = next;
+    }
   }
 
   void _createCurves() {
@@ -123,7 +186,11 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
       _route.config.removeListener(_handleConfigChanged);
       _route.capturedThemes.removeListener(_handleConfigChanged);
       _route.source.removeListener(_handleConfigChanged);
+      _route.animation?.removeStatusListener(_handleStatusForSlots);
     }
+    _collapsedSlots.dispose();
+    _expandedSlots.dispose();
+    _flyingTags.dispose();
     _curved.dispose();
     _settleController.dispose();
     _dragOffset.dispose();
@@ -441,7 +508,13 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
         child: ExcludeSemantics(
           child: _OffstageWhenExpanded(
             animation: _clamped,
-            child: _wrapInherited(config.child),
+            child: _wrapInherited(
+              SlotLayerScope(
+                registry: _collapsedSlots,
+                flying: _flyingTags,
+                child: config.child,
+              ),
+            ),
           ),
         ),
       ),
@@ -479,18 +552,36 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
       size: target.size,
       child: _InteractiveWhenSettled(
         animation: _route.animation!,
-        child: _wrapInherited(expanded),
+        child: _wrapInherited(
+          SlotLayerScope(
+            registry: _expandedSlots,
+            flying: _flyingTags,
+            child: expanded,
+          ),
+        ),
       ),
     );
 
     final ExpandableAnimationTransitionBuilder transitionBuilder =
         config.transitionBuilder ??
             ExpandableAnimation.defaultTransitionBuilder;
-    Widget surfaceContent = transitionBuilder(
-      context,
-      _clamped,
-      collapsedLayer,
-      expandedLayer,
+    Widget surfaceContent = Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        transitionBuilder(context, _clamped, collapsedLayer, expandedLayer),
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: SlotFlights(
+              progress: () => _progress,
+              repaint: _curved,
+              children: <Widget>[
+                for (final Object tag in _flyingTags.value)
+                  if (_buildFlight(tag) case final Widget flight) flight,
+              ],
+            ),
+          ),
+        ),
+      ],
     );
 
     if (config.enableDragToDismiss) {
@@ -536,6 +627,50 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
       builder: (BuildContext context, Widget? child) =>
           _buildFrame(config, target, child!),
       child: surfaceContent,
+    );
+  }
+
+  /// Builds the flying copy for [tag]: the collapsed content fitted into the
+  /// expanded slot's size, covered by the expanded content as it fades in.
+  Widget? _buildFlight(Object tag) {
+    final SlotEntry? collapsed = _collapsedSlots.entries[tag];
+    final SlotEntry? expanded = _expandedSlots.entries[tag];
+    final Size? size = expanded?.size;
+    if (collapsed == null || expanded == null || size == null) {
+      return null;
+    }
+    final Size? collapsedSize = collapsed.size;
+    return SlotFlight(
+      key: ValueKey<Object>(tag),
+      collapsedKey: collapsed.key,
+      expandedKey: expanded.key,
+      collapsedRadius: collapsed.borderRadius,
+      expandedRadius: expanded.borderRadius,
+      fit: expanded.fit,
+      size: size,
+      child: _wrapInherited(
+        Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            if (collapsedSize != null)
+              FadeTransition(
+                opacity: _clamped.drive(_kFlightCollapsedOpacity),
+                child: FittedBox(
+                  fit: collapsed.fit,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox.fromSize(
+                    size: collapsedSize,
+                    child: collapsed.child,
+                  ),
+                ),
+              ),
+            FadeTransition(
+              opacity: _clamped.drive(_kFlightExpandedOpacity),
+              child: expanded.child,
+            ),
+          ],
+        ),
+      ),
     );
   }
 

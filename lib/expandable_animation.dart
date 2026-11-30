@@ -33,6 +33,8 @@ export 'src/models/expandable_animation_phase.dart'
     show ExpandableAnimationPhase;
 export 'src/widgets/expandable_animation.dart'
     show ExpandableAnimation, ExpandableAnimationTransitionBuilder;
+export 'src/widgets/expandable_animation_slot.dart'
+    show ExpandableAnimationSlot;
 export 'src/widgets/expandable_animation_theme.dart'
     show ExpandableAnimationTheme, ExpandableAnimationThemeData;
 export 'src/widgets/expandable_animation_zoomable.dart'
