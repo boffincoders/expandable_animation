@@ -10,6 +10,7 @@ import '../models/expandable_animation_gesture_config.dart';
 import '../models/expandable_animation_mode.dart';
 import '../models/expandable_animation_phase.dart';
 import '../transitions/expandable_animation_route.dart';
+import '../transitions/source_registry.dart';
 import 'expandable_animation_scope.dart';
 import 'expandable_animation_theme.dart';
 import 'resolved_expandable_animation.dart';
@@ -133,6 +134,7 @@ class ExpandableAnimation extends StatefulWidget {
     required this.child,
     required this.expandedBuilder,
     this.controller,
+    this.tag,
     this.mode,
     this.duration,
     this.reverseDuration,
@@ -191,6 +193,20 @@ class ExpandableAnimation extends StatefulWidget {
   /// When `null`, an internal controller is created; reach it from
   /// descendants with [ExpandableAnimation.of].
   final ExpandableAnimationController? controller;
+
+  /// Identifies this widget across rebuilds, so an expanded view can return
+  /// to it after it was rebuilt as a new widget.
+  ///
+  /// Without a tag, if the widget is disposed while its view is expanded
+  /// (for example because its list item was rebuilt with a different key),
+  /// the view fades out in place when it collapses. With a tag, a newly
+  /// built `ExpandableAnimation` with the same tag in the same navigator
+  /// takes over: it stays hidden while the view is open, and the view
+  /// collapses into it.
+  ///
+  /// Use a value that identifies the item, such as its id, and keep it
+  /// unique among the `ExpandableAnimation`s shown in one navigator.
+  final Object? tag;
 
   /// Where the view expands to. Defaults to
   /// `ExpandableAnimationMode.fullscreen()`.
@@ -414,7 +430,7 @@ class ExpandableAnimation extends StatefulWidget {
 const Duration _kHoverDuration = Duration(milliseconds: 150);
 
 class _ExpandableAnimationState extends State<ExpandableAnimation>
-    implements ExpandableAnimationDelegate {
+    implements ExpandableAnimationDelegate, TaggedSource {
   ExpandableAnimationController? _ownedController;
   ExpandableAnimationRoute? _route;
   ExpandableAnimationPhase _phase = ExpandableAnimationPhase.collapsed;
@@ -428,6 +444,20 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
   bool _hovered = false;
   bool _focused = false;
 
+  /// Where this source is registered under [ExpandableAnimation.tag].
+  SourceRegistry? _sourceRegistry;
+  Object? _registeredTag;
+
+  /// A route this source took over from a disposed source with the same tag.
+  ExpandableAnimationRoute? _adoptedRoute;
+
+  bool get _hasAdoptedRoute {
+    final ExpandableAnimationRoute? route = _adoptedRoute;
+    return route != null &&
+        !route.isDisposed &&
+        route.animation?.status != AnimationStatus.dismissed;
+  }
+
   ResolvedExpandableAnimation _resolve() => ResolvedExpandableAnimation.resolve(
         widget,
         ExpandableAnimationTheme.of(context),
@@ -436,6 +466,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _updateSourceRegistration();
     // The theme may have changed; refresh an open expanded view.
     if (_route != null) {
       _scheduleRouteConfigUpdate();
@@ -474,8 +505,61 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       attachExpandableController(_controller, this);
       _syncController();
     }
+    if (oldWidget.tag != widget.tag ||
+        oldWidget.useRootNavigator != widget.useRootNavigator) {
+      _updateSourceRegistration();
+    }
     if (_route != null) {
       _scheduleRouteConfigUpdate();
+    }
+  }
+
+  /// Keeps this source registered under its tag in its navigator.
+  void _updateSourceRegistration() {
+    final NavigatorState? navigator =
+        Navigator.maybeOf(context, rootNavigator: _resolve().useRootNavigator);
+    final SourceRegistry? registry =
+        navigator == null ? null : SourceRegistry.of(navigator);
+    final Object? tag = widget.tag;
+    if (identical(registry, _sourceRegistry) && tag == _registeredTag) {
+      return;
+    }
+    if (_registeredTag != null) {
+      _sourceRegistry?.removeSource(_registeredTag!, this);
+    }
+    _sourceRegistry = registry;
+    _registeredTag = tag;
+    if (tag != null) {
+      registry?.addSource(tag, this);
+    }
+  }
+
+  @override
+  Rect? measureFor(NavigatorState navigator) => _measureSource(navigator);
+
+  @override
+  void adoptRoute(ExpandableAnimationRoute route) {
+    if (identical(route, _route) || identical(route, _adoptedRoute)) {
+      return;
+    }
+    _adoptedRoute?.animation?.removeStatusListener(_handleAdoptedStatus);
+    _adoptedRoute = route;
+    route.animation?.addStatusListener(_handleAdoptedStatus);
+    // May be called while another source is being disposed (tree locked),
+    // so rebuild after the frame.
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {});
+        }
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _handleAdoptedStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && mounted) {
+      _adoptedRoute?.animation?.removeStatusListener(_handleAdoptedStatus);
+      setState(() => _adoptedRoute = null);
     }
   }
 
@@ -505,7 +589,16 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
   @override
   void dispose() {
     detachExpandableController(_controller, this);
+    _adoptedRoute?.animation?.removeStatusListener(_handleAdoptedStatus);
+    final Object? tag = _registeredTag;
+    if (tag != null) {
+      _sourceRegistry?.removeSource(tag, this);
+    }
     final ExpandableAnimationRoute? route = _route;
+    if (tag != null && route != null && !route.isDisposed) {
+      // Let a rebuilt source with the same tag take the view over.
+      _sourceRegistry?.addOrphan(tag, route);
+    }
     if (route != null && !route.isDisposed) {
       // The source is gone but the expanded view is still on screen. Let the
       // controller keep collapsing it; the collapse fades out in place.
@@ -524,7 +617,8 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
 
   @override
   Future<void> expand() {
-    if (!mounted || !widget.enabled) {
+    if (!mounted || !widget.enabled || _hasAdoptedRoute) {
+      // With an adopted route, this item's view is already open.
       return Future<void>.value();
     }
     double initialValue = 0;
@@ -552,11 +646,14 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     if (sourceRect == null) {
       return Future<void>.value();
     }
+    final SourceRegistry registry = SourceRegistry.of(navigator);
+    final Object? tag = widget.tag;
 
     final ExpandableAnimationRoute route = ExpandableAnimationRoute(
       config: config,
       sourceRect: sourceRect,
-      measureSource: () => _measureSource(navigator),
+      measureSource: () =>
+          _measureSource(navigator) ?? _measureByTag(registry, tag, navigator),
       capturedThemes:
           InheritedTheme.capture(from: context, to: navigator.context),
       expandableController: _controller,
@@ -565,7 +662,12 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       initialValue: initialValue,
       onStatusChanged: _handleRouteStatus,
       onValueChanged: _handleRouteValue,
-      onDisposed: _handleRouteDisposed,
+      onDisposed: (ExpandableAnimationRoute disposed) {
+        if (tag != null) {
+          registry.removeOrphan(tag, disposed);
+        }
+        _handleRouteDisposed(disposed);
+      },
     );
     route.dragProgress.addListener(() => _handleRouteValue(route));
     route.isDragging.addListener(() => _handleDragging(route));
@@ -742,7 +844,8 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
   @override
   Widget build(BuildContext context) {
     final ResolvedExpandableAnimation config = _resolve();
-    final bool hidden = config.hideSourceWhileExpanded && _route != null;
+    final bool hidden =
+        config.hideSourceWhileExpanded && (_route != null || _hasAdoptedRoute);
     Widget child = ExpandableAnimationScope(
       controller: _controller,
       child: Visibility(
@@ -805,6 +908,19 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       setState(() => _focused = value);
     }
   }
+}
+
+/// Measures the source currently registered under [tag], used when the
+/// source that opened a route has been disposed.
+Rect? _measureByTag(
+  SourceRegistry registry,
+  Object? tag,
+  NavigatorState navigator,
+) {
+  if (tag == null) {
+    return null;
+  }
+  return registry.sourceFor(tag)?.measureFor(navigator);
 }
 
 /// Keeps an [ExpandableAnimationController] working for an expanded route
