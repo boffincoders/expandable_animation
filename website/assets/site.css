@@ -45,14 +45,21 @@ img, svg { max-width: 100%; }
 .site-header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; gap: 16px; min-height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; margin-right: auto; }
-.site-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.brand-mark { width: 30px; height: 30px; object-fit: contain; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-name { font-size: 16px; font-weight: 700; }
+.brand-by { font-size: 12px; font-weight: 400; color: var(--muted); }
+.footer-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--text); font-weight: 600; text-decoration: none; }
+.footer-brand img { width: 36px; height: 36px; object-fit: contain; }
+@media (max-width: 420px) { .brand-text { display: none; } }
+.site-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 .site-nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 10px; font-size: 15px; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
 .site-nav .nav-cta { color: #fff; background: var(--accent); }
 .site-nav .nav-cta:hover { color: #fff; background: var(--accent); filter: brightness(1.08); }
 .theme-toggle, .nav-toggle { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 15px; }
 .nav-toggle { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
   .nav-toggle { display: inline-block; }
   .site-nav { display: none; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
   .site-nav.open { display: flex; }

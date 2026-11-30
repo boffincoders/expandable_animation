@@ -45,6 +45,7 @@ NAV = [
     ("documentation/", "Documentation", "documentation"),
     ("examples/", "Examples", "examples"),
     ("playground/", "Playground", "playground"),
+    ("benchmarks/", "Benchmarks", "benchmarks"),
 ]
 
 
@@ -75,9 +76,26 @@ def relative_root(page_path: str) -> str:
     return "../" * depth if depth else "./"
 
 
+ORGANIZATION = {
+    "@type": "Organization",
+    "@id": "https://boffincoders.com/#organization",
+    "name": "Boffin Coders",
+    "url": "https://boffincoders.com",
+    "sameAs": [
+        "https://www.linkedin.com/company/boffincoders/",
+        "https://x.com/boffincoders",
+        "https://www.instagram.com/boffincoders/",
+        "https://www.facebook.com/boffincoders",
+        "https://github.com/boffincoders",
+    ],
+}
+
+
 def structured_data(meta: dict[str, str], url: str, site_url: str,
                     version: str) -> str:
-    graph: list[dict[str, object]] = []
+    organization = {**ORGANIZATION, "logo": urljoin(site_url, "assets/brand/bc-gold.png")}
+    graph: list[dict[str, object]] = [organization]
+    org_ref = {"@id": ORGANIZATION["@id"]}
     if meta.get("schema") == "software":
         graph.append({
             "@type": "SoftwareSourceCode",
@@ -90,6 +108,8 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
             "license": "https://opensource.org/licenses/MIT",
             "version": version,
             "runtimePlatform": "Flutter",
+            "author": org_ref,
+            "publisher": org_ref,
         })
     elif meta.get("schema") == "article":
         graph.append({
@@ -100,6 +120,8 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
             "inLanguage": "en",
             "proficiencyLevel": "Beginner",
             "about": "Flutter animation",
+            "author": org_ref,
+            "publisher": org_ref,
         })
     crumbs = [{"name": "Home", "item": site_url}]
     parts = [p for p in meta["path"].strip("/").split("/") if p]
@@ -107,7 +129,7 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
         sub = "/".join(parts[: index + 1]) + "/"
         name = meta["heading"] if index == len(parts) - 1 else parts[index].replace("-", " ").title()
         crumbs.append({"name": name, "item": urljoin(site_url, sub)})
-    if len(crumbs) > 1:
+    if len(crumbs) > 1 and meta.get("path", "") != "404/":
         graph.append({
             "@type": "BreadcrumbList",
             "itemListElement": [
@@ -115,7 +137,7 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
                 for i, crumb in enumerate(crumbs)
             ],
         })
-    if not graph:
+    if len(graph) == 1 and meta.get("schema") is None:
         return ""
     payload = {"@context": "https://schema.org", "@graph": graph}
     return ('<script type="application/ld+json">'

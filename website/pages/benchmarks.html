@@ -1,0 +1,91 @@
+---
+title: Expandable Animation Benchmarks — Flutter Frame Times on Real Devices
+description: Measured profile-mode frame build and raster times for expandable_animation transitions on iPhone 12, a Snapdragon 765G Android phone and an M1 Pro Mac.
+path: benchmarks/
+heading: Benchmarks
+section: benchmarks
+schema: article
+---
+<article>
+  <p>These are measured frame times for the transitions in the example app, run in Flutter's
+  <strong>profile mode</strong> on real hardware. Profile mode is what release performance looks like;
+  debug-mode numbers are not meaningful. Every figure below comes from a recorded run — nothing is
+  estimated.</p>
+
+  <h2 id="setup">How these were measured</h2>
+  <ul>
+    <li><strong>Package:</strong> expandable_animation 0.3.0, the example app.</li>
+    <li><strong>Flutter:</strong> 3.47.9 (stable), profile mode, measured on 2026-11-30.</li>
+    <li><strong>Method:</strong> <code>IntegrationTestWidgetsFlutterBinding.watchPerformance</code> with fully
+      live frames, 8 open/close cycles per scenario
+      (<a href="https://github.com/boffincoders/expandable_animation/blob/main/example/benchmark/perf_test.dart" rel="noopener">example/benchmark/perf_test.dart</a>).</li>
+    <li><strong>Budget:</strong> "over budget" counts frames slower than 16.7 ms (60 Hz). On 90 and 120 Hz
+      displays the per-frame budget is tighter.</li>
+    <li>Frame times include the example's own content (generated gradient artwork), not only the package.</li>
+  </ul>
+
+  <h2 id="scenarios">Scenarios</h2>
+  <table>
+    <thead><tr><th>Scenario</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Card to fullscreen with slot</td><td>A product card expands to a fullscreen page while its image flies as a shared element, then collapses.</td></tr>
+      <tr><td>Spring card with blur</td><td>An editorial card springs open with background blur (sigma 6) and 30% scrim, then collapses.</td></tr>
+      <tr><td>Drag to dismiss</td><td>The music player expands, is dragged down by the finger and dismissed, with velocity-matched collapse.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="results">Results</h2>
+  <p>Times are milliseconds per frame. Build is UI-thread work (where the package's own logic runs); raster
+  is GPU-thread work (drawing).</p>
+
+  <h3>iPhone 12 (A14, iOS 27.2)</h3>
+  <table>
+    <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
+    <tbody>
+      <tr><td>Card to fullscreen with slot</td><td>446</td><td>1.10</td><td>8.51</td><td>3.04</td><td>5.48</td><td>0 / 9</td></tr>
+      <tr><td>Spring card with blur</td><td>555</td><td>0.60</td><td>4.73</td><td>3.40</td><td>7.67</td><td>0 / 15</td></tr>
+      <tr><td>Drag to dismiss</td><td>1099</td><td>1.28</td><td>5.84</td><td>1.97</td><td>2.62</td><td>0 / 1</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Android phone (vivo I2011, Snapdragon 765G, Android 13)</h3>
+  <table>
+    <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
+    <tbody>
+      <tr><td>Card to fullscreen with slot</td><td>409</td><td>2.71</td><td>16.11</td><td>10.82</td><td>18.42</td><td>5 / 54</td></tr>
+      <tr><td>Spring card with blur</td><td>469</td><td>2.32</td><td>11.83</td><td>15.81</td><td>28.66</td><td>3 / 198</td></tr>
+      <tr><td>Drag to dismiss</td><td>1068</td><td>3.95</td><td>20.07</td><td>9.32</td><td>13.43</td><td>19 / 53</td></tr>
+    </tbody>
+  </table>
+
+  <h3>MacBook Pro (M1 Pro, macOS desktop)</h3>
+  <table>
+    <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
+    <tbody>
+      <tr><td>Card to fullscreen with slot</td><td>694</td><td>0.41</td><td>1.77</td><td>8.40</td><td>12.56</td><td>0 / 35</td></tr>
+      <tr><td>Spring card with blur</td><td>926</td><td>0.33</td><td>1.08</td><td>5.86</td><td>10.58</td><td>0 / 36</td></tr>
+      <tr><td>Drag to dismiss</td><td>1925</td><td>0.32</td><td>1.03</td><td>4.74</td><td>5.33</td><td>0 / 0</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="takeaways">What the numbers say</h2>
+  <ul>
+    <li><strong>The package's per-frame work is small.</strong> Average build time stays between 0.3 and 4 ms
+      on every device, because both layers keep fixed layouts and only the surface's position, size and clip
+      change each frame.</li>
+    <li><strong>Background blur is the expensive option.</strong> On the mid-range Android phone it pushed 198
+      of 469 frames over budget on the raster thread. Leave <code>backgroundBlur</code> at 0 (the default) or
+      keep it small for low-end hardware.</li>
+    <li><strong>Heavy content costs raster time.</strong> Most raster time here comes from the example's
+      gradient artwork; simpler content renders faster.</li>
+  </ul>
+
+  <h2 id="run">Run it yourself</h2>
+<pre><code>git clone https://github.com/boffincoders/expandable_animation.git
+cd expandable_animation
+./scripts/benchmark.sh -d &lt;device-id&gt;   # for example: macos, or a phone id from `flutter devices`</code></pre>
+  <p>Profile mode needs a physical phone or a desktop target; the iOS Simulator does not support it. Results
+  are printed and saved to <code>example/build/benchmark/</code>. To measure your own app, wrap a transition
+  in <code>binding.watchPerformance</code> the same way. See also the
+  <a href="{{ROOT}}documentation/#performance">performance notes</a>.</p>
+</article>
