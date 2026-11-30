@@ -8,5 +8,8 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- Lets profile-mode benchmarks read frame timings from the VM service. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 </dict>
 </plist>
