@@ -3,6 +3,19 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Added `ExpandableAnimationSlot`: shared element transitions inside the
+  container transform. Slots with the same tag in the collapsed child and the
+  expanded view fly on their own path, cross-fading and fitted into the
+  moving bounds.
+- Added `ExpandableAnimation.tag`: a view whose source was rebuilt while
+  expanded collapses into the new source with the same tag instead of fading
+  out.
+- Published measured profile-mode frame times for iPhone 12, a Snapdragon
+  765G Android phone and an M1 Pro MacBook Pro, with a reusable benchmark
+  (`example/benchmark`).
+
 ## 0.2.0
 
 - Added `ExpandableAnimationGestureConfig.dismissDirections` and

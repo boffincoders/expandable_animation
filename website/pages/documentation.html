@@ -15,6 +15,7 @@ schema: article
       <li><a href="#controller">Controller and lifecycle</a></li>
       <li><a href="#motion">Duration, curves and spring physics</a></li>
       <li><a href="#gestures">Drag-to-dismiss and gestures</a></li>
+      <li><a href="#slots">Shared element slots</a></li>
       <li><a href="#theme">App-wide defaults</a></li>
       <li><a href="#transitions">Custom transitions</a></li>
       <li><a href="#navigation">Navigation, themes and state</a></li>
@@ -33,6 +34,7 @@ schema: article
     <tbody>
       <tr><td><code>child</code></td><td>required</td><td>The widget shown in place.</td></tr>
       <tr><td><code>expandedBuilder</code></td><td>required</td><td>Builds the expanded view.</td></tr>
+      <tr><td><code>tag</code></td><td><code>null</code></td><td>Reconnects the view to a rebuilt source with the same tag.</td></tr>
       <tr><td><code>controller</code></td><td>internal</td><td>Expand and collapse from code; observe state.</td></tr>
       <tr><td><code>mode</code></td><td><code>fullscreen()</code></td><td>Where the view expands to.</td></tr>
       <tr><td><code>duration</code> / <code>reverseDuration</code></td><td>400 ms / same</td><td>Time-based motion.</td></tr>
@@ -125,6 +127,11 @@ controller.dispose();</code></pre>
   <code>ExpandableAnimationZoomable</code>: pinch, pan and double-tap zoom that pause dismissal while
   zoomed in. See the <a href="{{ROOT}}examples/fullscreen-image/">fullscreen image guide</a>.</p>
 
+  <h2 id="slots">Shared element slots</h2>
+  <p>Wrap an element in <code>ExpandableAnimationSlot(tag: ...)</code> in both the collapsed child and the
+  expanded view. During the transition it flies between its two positions on its own path. See the
+  <a href="{{ROOT}}examples/shared-element-transition/">shared element transition guide</a>.</p>
+
   <h2 id="theme">App-wide defaults</h2>
   <p>Every parameter in the table above except <code>child</code>, <code>expandedBuilder</code>,
   <code>controller</code>, callbacks and labels is optional. Leave it out and the value comes from the
@@ -185,7 +192,8 @@ controller.dispose();</code></pre>
       example</a>.</li>
     <li>Rebuilding the parent rebuilds the expanded view with the new <code>expandedBuilder</code>.</li>
     <li>If the child is removed while expanded, the controller keeps working and the view fades out in place
-      when collapsed.</li>
+      when collapsed — unless a new <code>ExpandableAnimation</code> with the same <code>tag</code> appeared, in
+      which case the view collapses into it.</li>
   </ul>
 
   <h2 id="accessibility">Accessibility</h2>
@@ -202,7 +210,8 @@ controller.dispose();</code></pre>
       every frame; only a scale transform changes.</li>
     <li>The collapsed copy stops painting after the expansion finishes.</li>
     <li><code>backgroundBlur</code> is the most expensive option; it is off by default.</li>
-    <li>No benchmark figures are published yet; profile on your target devices in profile mode.</li>
+    <li>Measured profile-mode frame times for iPhone 12, a Snapdragon 765G Android phone and an M1 Pro
+      MacBook Pro are in the <a href="https://github.com/boffincoders/expandable_animation#measured-frame-times" rel="noopener">README</a>.</li>
   </ul>
 
   <h2 id="limitations">Known limitations</h2>

@@ -66,6 +66,8 @@ into one wrapper:
   with drag-to-dismiss
 - Dismiss in any combination of directions: down, up, left and right
 - App-wide defaults with `ExpandableAnimationTheme`
+- Shared element transitions inside the morph with `ExpandableAnimationSlot`
+- `tag` reconnects the view to a source that was rebuilt while expanded
 - Optional hover and keyboard-focus lift on desktop and web (`hoverScale`)
 - `ExpandableAnimationController`: `expand()`, `collapse()`, `toggle()`,
   `phase`, `progress`, `isDragging`
@@ -269,6 +271,64 @@ ExpandableAnimationTheme(
 A parameter set on an `ExpandableAnimation` always wins over the theme. The
 theme is carried into expanded views, so nested expansions use it too.
 
+## Shared element slots
+
+Mark an element in the collapsed child and in the expanded view with the same
+`ExpandableAnimationSlot` tag, and it flies on its own path — from its spot in
+the card to its spot in the page — while the rest of the container morphs
+around it:
+
+```dart
+ExpandableAnimation(
+  expandedBuilder: (context) => Column(
+    children: [
+      SizedBox(
+        height: 280,
+        width: double.infinity,
+        child: ExpandableAnimationSlot(
+          tag: product.id,
+          child: Image.network(product.imageUrl, fit: BoxFit.cover),
+        ),
+      ),
+      ProductDescription(product: product),
+    ],
+  ),
+  child: Row(
+    children: [
+      SizedBox.square(
+        dimension: 72,
+        child: ExpandableAnimationSlot(
+          tag: product.id,
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(product.thumbnailUrl, fit: BoxFit.cover),
+        ),
+      ),
+      ProductSummary(product: product),
+    ],
+  ),
+)
+```
+
+The flying copy cross-fades from the collapsed content to the expanded
+content, is fitted with the slot's `fit` (default `BoxFit.cover`) and clipped
+to a radius that interpolates between the two slots' `borderRadius`. Slots
+fly only while the transition animates, including the collapse after a drag.
+
+## Reconnecting a rebuilt source
+
+If the source widget is rebuilt as a new widget while its view is expanded
+(for example, a list item that gets a new key after a data refresh), give it a
+`tag`. The new `ExpandableAnimation` with the same tag stays hidden while the
+view is open, and the view collapses into it instead of fading out:
+
+```dart
+ExpandableAnimation(
+  tag: item.id,
+  expandedBuilder: (context) => ItemDetails(item: item),
+  child: ItemCard(item: item),
+)
+```
+
 ## Hover and focus effect
 
 On desktop and web, `hoverScale` gently enlarges the collapsed widget while
@@ -339,6 +399,7 @@ The [example app](example/) and the
 | `ExpandedBoundsContext` | Layout information passed to custom bounds resolvers. |
 | `ExpandableAnimationTheme` / `ExpandableAnimationThemeData` | App-wide defaults for every option. |
 | `ExpandableAnimationDismissDirection` | `down`, `up`, `left`, `right` for `dismissDirections`. |
+| `ExpandableAnimationSlot` | A shared element that flies on its own path during the transition. |
 | `ExpandableAnimationZoomable` | Pinch, pan and double-tap zoom that cooperate with drag-to-dismiss. |
 | `SpringCurve` | A `Curve` that follows a spring, usable anywhere. |
 
@@ -351,8 +412,8 @@ platform channels other than optional haptic feedback.
 
 | Platform | Status |
 | --- | --- |
-| Android | Example app runs and its integration tests pass on the Android emulator (Android 17). Not yet tested on a physical device. |
-| iOS | Example app runs and its integration tests pass on the iOS Simulator (iPhone, iOS 26). Not yet tested on a physical device. |
+| Android | Integration tests pass on a physical phone (Android 13) and the Android emulator (Android 17). |
+| iOS | Integration tests pass on a physical iPhone 12 (iOS 27) and the iOS Simulator. |
 | Web | Built in CI; the live demo was tested manually in Chrome with a mouse. |
 | macOS | Example app builds and its integration tests pass on macOS desktop. |
 | Windows | Expected to work; not yet validated. |
@@ -381,8 +442,31 @@ platform channels other than optional haptic feedback.
 - `backgroundBlur` re-renders everything behind the view every frame. It is
   off by default; profile before enabling it, especially on the web and
   low-end devices.
-- No frame-rate measurements are published yet. Profile in `--profile` mode on
-  your target devices.
+- Measured frame times are below. Measure your own app with
+  `./scripts/benchmark.sh -d <device>` (profile mode).
+
+### Measured frame times
+
+Profile mode, Flutter 3.47.9, the example app, 8 open/close cycles per
+scenario (`example/benchmark/perf_test.dart`), measured on 2026-11-30.
+Times are averages in milliseconds per frame; "over budget" counts frames
+slower than 16.7 ms. Frame times include the example's own content (generated
+gradient artwork), not only the package.
+
+| Device | Scenario | Build avg | Raster avg | Raster p90 | Over budget (build / raster) |
+| --- | --- | --- | --- | --- | --- |
+| iPhone 12 | Card to fullscreen with slot | 1.10 | 3.04 | 5.48 | 0 / 9 of 446 |
+| iPhone 12 | Spring card with blur (sigma 6) | 0.60 | 3.40 | 7.67 | 0 / 15 of 555 |
+| iPhone 12 | Drag to dismiss | 1.28 | 1.97 | 2.62 | 0 / 1 of 1099 |
+| Android, Snapdragon 765G | Card to fullscreen with slot | 2.71 | 10.82 | 18.42 | 5 / 54 of 409 |
+| Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.32 | 15.81 | 28.66 | 3 / 198 of 469 |
+| Android, Snapdragon 765G | Drag to dismiss | 3.95 | 9.32 | 13.43 | 19 / 53 of 1068 |
+| MacBook Pro, M1 Pro | Card to fullscreen with slot | 0.41 | 8.40 | 12.56 | 0 / 35 of 694 |
+| MacBook Pro, M1 Pro | Spring card with blur (sigma 6) | 0.33 | 5.86 | 10.58 | 0 / 36 of 926 |
+| MacBook Pro, M1 Pro | Drag to dismiss | 0.32 | 4.74 | 5.33 | 0 / 0 of 1925 |
+
+Background blur is the most expensive option on mid-range Android: avoid it,
+or keep the blur radius small, on low-end hardware.
 
 ## Comparison with related Flutter animation approaches
 
@@ -423,7 +507,8 @@ gesture-driven expansion with one wrapper.
 
 Planned, not yet available:
 
-- Shared element slots that morph individually
+- Windows and Linux validation
+- More built-in transition builders (fade-through, scale)
 
 ## Contributing
 

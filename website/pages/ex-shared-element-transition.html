@@ -1,0 +1,68 @@
+---
+title: Flutter Shared Element Transition Inside a Container Transform
+description: Fly an image or element on its own path from a card into a detail page in Flutter with ExpandableAnimationSlot, while the container morphs around it.
+path: examples/shared-element-transition/
+heading: Flutter shared element transition
+section: examples
+schema: article
+---
+<article>
+  <div class="media-row"><figure><img src="{{ROOT}}assets/media/card-to-fullscreen.gif" alt="Flutter shared element transition: a product image flies from a card into the page header" width="320" height="693" loading="lazy"><figcaption>The product image flies into the page header</figcaption></figure></div>
+  <p>A container transform morphs the whole card into the page. Often one element — a product photo, an
+  avatar, album artwork — should travel on its <em>own</em> path: from its exact spot in the card to its
+  exact spot in the page, without being scaled with the rest of the card. That is a shared element
+  transition, and <code>ExpandableAnimationSlot</code> adds it inside the morph.</p>
+
+  <h2>Mark the element on both sides</h2>
+<pre><code class="language-dart">ExpandableAnimation(
+  expandedBuilder: (context) =&gt; Column(
+    children: [
+      SizedBox(
+        height: 280,
+        width: double.infinity,
+        child: ExpandableAnimationSlot(
+          tag: product.id,
+          child: Image.network(product.imageUrl, fit: BoxFit.cover),
+        ),
+      ),
+      ProductDescription(product: product),
+    ],
+  ),
+  child: Row(
+    children: [
+      SizedBox.square(
+        dimension: 72,
+        child: ExpandableAnimationSlot(
+          tag: product.id,
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(product.thumbnailUrl, fit: BoxFit.cover),
+        ),
+      ),
+      ProductSummary(product: product),
+    ],
+  ),
+)</code></pre>
+
+  <h2>How it behaves</h2>
+  <ul>
+    <li>While the view expands or collapses, both slots stay in their layouts but are hidden, and a copy flies
+      between their live on-screen bounds every frame.</li>
+    <li>The copy cross-fades from the collapsed content to the expanded content, so a thumbnail can hand over
+      to a higher-resolution image.</li>
+    <li>It is fitted with <code>fit</code> (default <code>BoxFit.cover</code>) and clipped to a radius that
+      interpolates between the two slots' <code>borderRadius</code>.</li>
+    <li>Slots fly during the expansion, the collapse and the collapse after a drag-to-dismiss. While the user
+      drags, they stay in place.</li>
+    <li>Tags must be unique within the card and within the page. A tag on only one side does not fly.</li>
+  </ul>
+
+  <h2>Compared with Hero</h2>
+  <p>Flutter's <code>Hero</code> animates a shared element between two full routes. A slot animates a shared
+  element <em>inside</em> an expanding container — the card itself still morphs, can be dismissed with a drag
+  and can open as a dialog or sheet. See the <a href="{{ROOT}}examples/opencontainer-alternative/">comparison
+  with Hero and OpenContainer</a>.</p>
+
+  <h2>Try it</h2>
+  <p>Open the <a href="{{ROOT}}demo/#/product-card">product card demo</a> and watch the product image. Related:
+  <a href="{{ROOT}}examples/card-to-fullscreen/">card to fullscreen animation</a>.</p>
+</article>
