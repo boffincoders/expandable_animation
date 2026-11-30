@@ -1,6 +1,6 @@
 ---
 title: Flutter Drag-to-Dismiss Animation with Scroll Coordination
-description: Add interactive drag-to-dismiss to a Flutter fullscreen view, with velocity and distance thresholds, haptics and scrollable content support.
+description: Interactive drag-to-dismiss for a Flutter fullscreen view: a page transition that follows the finger, with velocity thresholds and scroll support.
 path: examples/drag-to-dismiss/
 heading: Flutter drag-to-dismiss animation
 section: examples
@@ -36,6 +36,26 @@ schema: article
   expandedBuilder: (context) =&gt; const DetailsPage(),
   child: const SummaryCard(),
 )</code></pre>
+
+  <h2>An interactive page transition</h2>
+  <p>A regular Flutter page route plays its transition from start to finish once it begins. Here the
+  dismissal is an <strong>interactive page transition</strong>: the finger drives the expanded view
+  directly, frame by frame, and can pull it back the other way at any time. Nothing is decided until
+  release.</p>
+  <ul>
+    <li><strong>Follows the finger:</strong> the drag offset, scale, corner radius and background fade are
+      computed from the current drag on every frame.</li>
+    <li><strong>Reversible:</strong> dragging back toward the start restores the full view; an upward fling
+      cancels.</li>
+    <li><strong>Continuous on release:</strong> the collapse continues from the dragged position at the
+      finger's speed instead of restarting a fixed animation.</li>
+    <li><strong>Interruptible:</strong> calling <code>controller.expand()</code> during a collapse (or
+      <code>collapse()</code> during an expansion) reverses from the current position.</li>
+    <li><strong>Observable:</strong> <code>controller.progress</code> and <code>controller.isDragging</code>
+      report the gesture, so other widgets can react (see below).</li>
+  </ul>
+  <p>The same expanded view is a real route, so the back button, Escape and <code>PopScope</code> keep
+  working alongside the gesture.</p>
 
   <h2>Directions</h2>
   <p>Dismissal is downward by default. Allow any combination of directions:</p>
@@ -80,5 +100,6 @@ schema: article
   <h2>Try it</h2>
   <p>Change the thresholds in the <a href="{{ROOT}}playground/">playground</a>, or drag the
   <a href="{{ROOT}}demo/#/app-store-cards">article cards</a> and the
-  <a href="{{ROOT}}demo/#/music-player">music player</a>.</p>
+  <a href="{{ROOT}}demo/#/music-player">music player</a>. Related:
+  <a href="{{ROOT}}examples/ios-style-animations/">iOS-style animations</a>.</p>
 </article>

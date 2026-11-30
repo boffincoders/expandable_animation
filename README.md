@@ -381,6 +381,7 @@ The [example app](example/) and the
 - [Expandable music player](https://boffincoders.github.io/expandable_animation/examples/expandable-music-player/)
 - [Fullscreen image transition](https://boffincoders.github.io/expandable_animation/examples/fullscreen-image/)
 - [App Store-style cards](https://boffincoders.github.io/expandable_animation/examples/app-store-card-animation/)
+- [iOS-style animations](https://boffincoders.github.io/expandable_animation/examples/ios-style-animations/)
 - Expandable profile card, dashboard widget and notifications
 - A [transitions playground](https://boffincoders.github.io/expandable_animation/playground/)
   that generates code for the options you pick

@@ -3,6 +3,12 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- The package description now states that it is not an accordion or
+  `ExpansionTile` replacement.
+- Added a test that the transition works inside a `CupertinoApp`.
+
 ## 0.3.0
 
 - Added `ExpandableAnimationSlot`: shared element transitions inside the

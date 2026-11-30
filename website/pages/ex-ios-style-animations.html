@@ -1,0 +1,104 @@
+---
+title: Flutter iOS-Style Animations with Springs and Gestures
+description: Build Apple-style animations in Flutter: spring physics, interruptible card transitions, velocity-matched drag-to-dismiss, sheets and haptics.
+path: examples/ios-style-animations/
+heading: Flutter iOS-style animations
+section: examples
+schema: article
+---
+<article>
+  <div class="media-row"><figure><img src="{{ROOT}}assets/media/app-store-card-animation.gif" alt="Flutter iOS-style card animation with spring physics" width="320" height="693" loading="lazy"><figcaption>A card springs open and is pulled back down</figcaption></figure></div>
+  <p>Animations in many iOS apps feel physical: they spring rather than ease, they can be grabbed and
+  reversed halfway, and a flick carries its speed into the motion that follows. This guide shows how to get
+  those qualities in Flutter with <code>ExpandableAnimation</code>, on every platform Flutter supports.</p>
+  <p class="callout">This is a set of interaction patterns, not a copy of Apple's system animations.
+  Everything is drawn by Flutter; the package does not use UIKit, and the timings are its own.</p>
+
+  <h2>1. Springs instead of curves</h2>
+  <p>A spring has no fixed duration: it settles when its energy runs out. Pass
+  <code>physics</code> to replace <code>duration</code> and <code>curve</code>:</p>
+<pre><code class="language-dart">ExpandableAnimation(
+  physics: ExpandableAnimationPhysics.bouncy, // gentle overshoot
+  expandedBuilder: (context) =&gt; const ArticlePage(),
+  child: const ArticleCard(),
+)</code></pre>
+  <p>The presets are <code>smooth</code> (no overshoot), <code>bouncy</code> (gentle overshoot) and
+  <code>snappy</code> (fast, small overshoot). For your own spring, use
+  <code>ExpandableAnimationPhysics.spring(stiffness: 260, dampingRatio: 0.8)</code>. A damping ratio below
+  <code>1.0</code> overshoots on expansion; the collapse always uses a critically damped version so the view
+  never shrinks past its source.</p>
+
+  <h2>2. Interruptible transitions</h2>
+  <p>Users can change their mind mid-animation. While the expanded view is being dragged, moving the finger
+  back restores it, and releasing below the threshold springs it back. From code,
+  <code>controller.collapse()</code> while the card is still opening reverses it from where it is, and
+  <code>controller.expand()</code> during a collapse does the same in the other direction. There is no jump
+  back to the start.</p>
+<pre><code class="language-dart">final controller = ExpandableAnimationController();
+
+ExpandableAnimation(
+  controller: controller,
+  physics: ExpandableAnimationPhysics.snappy,
+  expandedBuilder: (context) =&gt; const DetailsPage(),
+  child: const SummaryCard(),
+);
+
+// Later, even halfway through a collapse:
+controller.expand();</code></pre>
+
+  <h2>3. Gestures that carry their speed</h2>
+  <p>Pulling the expanded view down shrinks it under the finger. On release, the collapse starts from that
+  exact position at the speed of the finger, so a quick flick closes quickly and a slow release eases home.
+  This is on by default:</p>
+<pre><code class="language-dart">gestureConfig: const ExpandableAnimationGestureConfig(
+  matchReleaseVelocity: true,  // default
+  minScale: 0.85,              // how small the view gets while dragged
+  dragResistance: 0.6,         // the view moves slower than the finger
+  enableHapticFeedback: true,  // light tick when crossing the threshold
+),</code></pre>
+  <p>See <a href="{{ROOT}}examples/drag-to-dismiss/">drag-to-dismiss</a> for thresholds, directions and
+  scrollable content.</p>
+
+  <h2>4. Depth: blur and dimming</h2>
+  <p>A blurred, dimmed background keeps the previous screen visible while separating it from the new one:</p>
+<pre><code class="language-dart">ExpandableAnimation(
+  backgroundBlur: 6,
+  backgroundOpacity: 0.3,
+  ...
+)</code></pre>
+  <p>Background blur is the most expensive option, especially on mid-range Android phones. Check the
+  <a href="{{ROOT}}benchmarks/">measured frame times</a> and keep the radius small or leave it off on
+  low-end hardware.</p>
+
+  <h2>5. Sheets and centered panels</h2>
+  <p>Not every expansion should take the whole screen. A partial-height sheet or a centered panel keeps
+  context, and both move out of the way of the keyboard:</p>
+<pre><code class="language-dart">mode: const ExpandableAnimationMode.sheet(heightFactor: 0.6, maxWidth: 640),
+// or
+mode: const ExpandableAnimationMode.dialog(maxSize: Size(480, 640)),</code></pre>
+
+  <h2>6. Shared elements</h2>
+  <p>Artwork that appears in both the card and the detail view can fly on its own path inside the morph
+  with <code>ExpandableAnimationSlot</code>. See the
+  <a href="{{ROOT}}examples/shared-element-transition/">shared element transition</a> guide.</p>
+
+  <h2>7. Respect reduced motion</h2>
+  <p>When the user turns on reduced motion in the system settings, transitions become instant
+  (<code>respectReducedMotion</code>, on by default). Keep it on: motion-sensitive users still get the same
+  result without the movement.</p>
+
+  <h2>Putting it together</h2>
+<pre><code class="language-dart">ExpandableAnimation(
+  borderRadius: BorderRadius.circular(24),
+  physics: ExpandableAnimationPhysics.snappy,
+  backgroundBlur: 6,
+  backgroundOpacity: 0.3,
+  gestureConfig: const ExpandableAnimationGestureConfig(minScale: 0.85),
+  semanticLabel: 'Read ${story.title}',
+  expandedBuilder: (context) =&gt; ArticlePage(story: story),
+  child: StoryCard(story: story),
+)</code></pre>
+  <p>This works in <code>MaterialApp</code>, <code>CupertinoApp</code> and <code>WidgetsApp</code>. Try
+  it in the <a href="{{ROOT}}demo/#/app-store-cards">App Store-style cards demo</a>, or tune the spring in
+  the <a href="{{ROOT}}playground/">playground</a>.</p>
+</article>
