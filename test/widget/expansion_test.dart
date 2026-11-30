@@ -3,6 +3,7 @@
 // ignore_for_file: unawaited_futures
 
 import 'package:expandable_animation/expandable_animation.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -291,6 +292,32 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byKey(expandedKey), findsOneWidget);
+  });
+
+  testWidgets('works inside a CupertinoApp', (WidgetTester tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Center(
+            child: ExpandableAnimation(
+              expandedBuilder: expandedPage,
+              child: sourceCard(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(sourceKey));
+    await tester.pumpAndSettle();
+    expect(isRouteShown(), isTrue);
+    expect(tester.getSize(surfaceFinder), const Size(400, 800));
+
+    final bool handled = await tester.binding.handlePopRoute();
+    expect(handled, isTrue);
+    await tester.pumpAndSettle();
+    expect(isRouteShown(), isFalse);
+    expect(find.byKey(sourceKey), findsOneWidget);
   });
 
   testWidgets('system back collapses the expanded view',
