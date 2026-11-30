@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:expandable_animation/expandable_animation.dart';
 import 'package:flutter/material.dart';
 
+import '../brand_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/generated_art.dart';
 
@@ -115,7 +116,7 @@ class _MusicPlayerDemoState extends State<MusicPlayerDemo> {
           controller: _controller,
           borderRadius: BorderRadius.circular(18),
           collapsedColor: theme.colorScheme.surfaceContainerHighest,
-          expandedColor: const Color(0xFF0E0E14),
+          expandedColor: brandBlack,
           physics: ExpandableAnimationPhysics.smooth,
           semanticLabel: 'Open player',
           expandedBuilder: (BuildContext context) =>
@@ -221,14 +222,11 @@ class FullPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = ThemeData(
-      brightness: Brightness.dark,
-      colorSchemeSeed: const Color(0xFF8E54E9),
-    );
+    final ThemeData theme = brandTheme(Brightness.dark);
     return Theme(
       data: theme,
       child: Material(
-        color: const Color(0xFF0E0E14),
+        color: brandBlack,
         child: SafeArea(
           child: ListenableBuilder(
             listenable: playback,

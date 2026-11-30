@@ -1,6 +1,7 @@
 import 'package:expandable_animation/expandable_animation.dart';
 import 'package:flutter/material.dart';
 
+import 'src/brand_theme.dart';
 import 'src/demos/app_store_cards_demo.dart';
 import 'src/demos/dashboard_demo.dart';
 import 'src/demos/music_player_demo.dart';
@@ -101,8 +102,6 @@ class ShowcaseApp extends StatefulWidget {
 class _ShowcaseAppState extends State<ShowcaseApp> {
   ThemeMode _themeMode = ThemeMode.system;
 
-  static const Color _seed = Color(0xFF6750A4);
-
   void _toggleTheme(Brightness current) {
     setState(() {
       _themeMode =
@@ -128,9 +127,8 @@ class _ShowcaseAppState extends State<ShowcaseApp> {
         title: 'Expandable Animation showcase',
         debugShowCheckedModeBanner: false,
         themeMode: _themeMode,
-        theme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.light),
-        darkTheme:
-            ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark),
+        theme: brandTheme(Brightness.light),
+        darkTheme: brandTheme(Brightness.dark),
         initialRoute: widget.initialRoute ?? '/',
         onGenerateRoute: _onGenerateRoute,
       ),
