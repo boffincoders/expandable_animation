@@ -77,7 +77,8 @@ class ProductDemo extends StatelessWidget {
     return DemoScaffold(
       title: 'Product card to fullscreen',
       description: 'Tap a product card to morph it into a fullscreen product '
-          'page. Drag the page down or press back to return it to the grid.',
+          'page; the product image flies on its own path into the header. '
+          'Drag the page down or press back to return it to the grid.',
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -132,7 +133,14 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Expanded(
-              child: GeneratedArt(seed: product.seed, colors: product.colors),
+              // The same slot tag in the details page makes the image fly
+              // on its own path from the card into the page header.
+              child: ExpandableAnimationSlot(
+                tag: product.name,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                child: GeneratedArt(seed: product.seed, colors: product.colors),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -199,10 +207,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   // Square-ish on phones, capped on wide windows.
                   height: (MediaQuery.sizeOf(context).width / 1.1)
                       .clamp(0.0, MediaQuery.sizeOf(context).height * 0.5),
-                  child: GeneratedArt(
-                    seed: product.seed,
-                    colors: product.colors,
-                    semanticLabel: '${product.name} product artwork',
+                  child: ExpandableAnimationSlot(
+                    tag: product.name,
+                    child: GeneratedArt(
+                      seed: product.seed,
+                      colors: product.colors,
+                      semanticLabel: '${product.name} product artwork',
+                    ),
                   ),
                 ),
               ),
