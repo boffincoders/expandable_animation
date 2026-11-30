@@ -1,28 +1,34 @@
 #!/usr/bin/env bash
 # Runs the example's integration tests on an iOS Simulator and an Android
-# emulator. Starts one of each when none is running. Physical devices are
-# never used.
+# emulator (starting one of each when none is running), and on every
+# connected physical iPhone and Android phone.
 source "$(dirname "$0")/lib/common.sh"
 
 usage() {
   cat <<USAGE
-Usage: ./scripts/test_devices.sh [--ios-only | --android-only]
+Usage: ./scripts/test_devices.sh [--ios-only | --android-only] [--no-physical]
 
-Finds a running iOS Simulator and Android emulator (or starts one), then runs
-example/integration_test on each and prints a per-platform summary. Fails if
-a platform cannot be started or any test fails. macOS only for iOS.
+Finds a running iOS Simulator and Android emulator (or starts one) and any
+connected physical iPhones and Android phones, runs example/integration_test
+on each and prints a per-device summary. Fails if a simulator/emulator cannot
+be started or any test fails. Physical devices are optional: none connected
+is reported, not a failure. iOS needs macOS, and physical iPhones need code
+signing set up for the example (Xcode > Runner > Signing).
 USAGE
 }
 
 want_ios=true
 want_android=true
-case "${1:-}" in
-  "") ;;
-  --ios-only) want_android=false ;;
-  --android-only) want_ios=false ;;
-  -h|--help) usage; exit 0 ;;
-  *) usage; fail "Unknown option: $1" ;;
-esac
+want_physical=true
+for arg in "$@"; do
+  case "$arg" in
+    --ios-only) want_android=false ;;
+    --android-only) want_ios=false ;;
+    --no-physical) want_physical=false ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage; fail "Unknown option: $arg" ;;
+  esac
+done
 
 require flutter python3
 
@@ -35,6 +41,17 @@ for d in json.load(sys.stdin):
     if d.get("emulator") and d.get("targetPlatform", "").startswith(prefix):
         print(d["id"]); break
 ' "$1"
+}
+
+# Prints "<id> <platform>" for every connected physical phone.
+physical_devices() {
+  flutter devices --machine 2>/dev/null | python3 -c '
+import json, sys
+for d in json.load(sys.stdin):
+    platform = d.get("targetPlatform", "")
+    if not d.get("emulator") and (platform == "ios" or platform.startswith("android")):
+        print(d["id"], "ios" if platform == "ios" else "android")
+'
 }
 
 wait_for_device() {
@@ -99,9 +116,9 @@ results=()
 status=0
 
 run_on() {
-  local label="$1" prefix="$2" starter="$3" id
+  local label="$1" prefix="$2" starter="$3" id="${4:-}"
   step "$label"
-  id="$(running_device "$prefix")"
+  [[ -n "$id" ]] || id="$(running_device "$prefix")"
   if [[ -z "$id" ]]; then
     "$starter" || { warn "No $label available to start"; results+=("$label: unavailable"); status=1; return; }
     id="$(wait_for_device "$prefix")"
@@ -113,7 +130,8 @@ run_on() {
     return
   fi
   info "Using device $id"
-  if [[ "$prefix" == android ]] && ! ensure_android_healthy "$id"; then
+  if [[ "$prefix" == android && "$starter" != none ]] &&
+    ! ensure_android_healthy "$id"; then
     warn "$label $id is not usable"
     results+=("$label ($id): unusable")
     status=1
@@ -121,7 +139,10 @@ run_on() {
   fi
   local log code=0
   log="$(mktemp "${TMPDIR:-/tmp}/expandable_animation_devices.XXXXXX")"
-  (cd "$EXAMPLE_DIR" && flutter test integration_test -d "$id") >"$log" 2>&1 || code=$?
+  # --no-uninstall keeps the app on the device: reinstalling on a physical
+  # iPhone makes iOS ask for permissions again every time.
+  (cd "$EXAMPLE_DIR" && flutter test integration_test --no-uninstall -d "$id") \
+    >"$log" 2>&1 || code=$?
   # Show the runner's final tally (progress lines are separated by \r).
   tr '\r' '\n' <"$log" | grep -aE 'All tests passed|Some tests failed' | tail -1 || true
   if [[ $code -eq 0 ]] && grep -aq 'All tests passed' "$log"; then
@@ -138,7 +159,23 @@ run_on() {
 $want_ios && run_on "iOS Simulator" ios start_ios
 $want_android && run_on "Android emulator" android start_android
 
+if $want_physical; then
+  found=false
+  while read -r id platform; do
+    [[ -z "$id" ]] && continue
+    if [[ "$platform" == ios ]] && ! $want_ios; then continue; fi
+    if [[ "$platform" == android ]] && ! $want_android; then continue; fi
+    found=true
+    if [[ "$platform" == ios ]]; then
+      run_on "Physical iPhone" ios none "$id"
+    else
+      run_on "Physical Android phone" android none "$id"
+    fi
+  done < <(physical_devices)
+  $found || results+=("Physical devices: none connected (skipped)")
+fi
+
 step "Summary"
 for line in "${results[@]}"; do info "$line"; done
 [[ $status -eq 0 ]] || fail "Device tests did not all pass"
-ok "Integration tests passed on every requested platform"
+ok "Integration tests passed on every device"
