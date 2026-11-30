@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0
 
 - Added `ExpandableAnimationSlot`: shared element transitions inside the
   container transform. Slots with the same tag in the collapsed child and the
