@@ -433,6 +433,9 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     implements ExpandableAnimationDelegate, TaggedSource {
   ExpandableAnimationController? _ownedController;
   ExpandableAnimationRoute? _route;
+
+  /// Keeps the controller collapsing a view whose source was disposed.
+  _OrphanedRouteDelegate? _orphanDelegate;
   ExpandableAnimationPhase _phase = ExpandableAnimationPhase.collapsed;
   Completer<void>? _expandCompleter;
   Completer<void>? _collapseCompleter;
@@ -483,6 +486,50 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       _ownedController = ExpandableAnimationController();
     }
     attachExpandableController(_controller, this);
+    // A shared controller may still report the state of a widget this one
+    // replaced.
+    _syncController();
+  }
+
+  // A replacement widget (for example one with a new key) is mounted before
+  // this state is disposed, but after it is deactivated. Releasing the
+  // controller here lets the replacement attach it in the same frame.
+  @override
+  void deactivate() {
+    detachExpandableController(_controller, this);
+    super.deactivate();
+  }
+
+  // Reinserted in the same frame, for example when moved with a GlobalKey.
+  @override
+  void activate() {
+    super.activate();
+    if (!_controller.isAttached) {
+      attachExpandableController(_controller, this);
+      _syncController();
+    }
+  }
+
+  /// Whether this state may report to the controller: it is attached to it,
+  /// or to the delegate that collapses this state's orphaned view.
+  bool get _reportsToController =>
+      isExpandableControllerAttachedTo(_controller, this) ||
+      (_orphanDelegate != null &&
+          isExpandableControllerAttachedTo(_controller, _orphanDelegate!));
+
+  void _updateController({
+    ExpandableAnimationPhase? phase,
+    double? progress,
+    bool? isDragging,
+  }) {
+    if (_reportsToController) {
+      updateExpandableController(
+        _controller,
+        phase: phase,
+        progress: progress,
+        isDragging: isDragging,
+      );
+    }
   }
 
   @override
@@ -601,8 +648,14 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     }
     if (route != null && !route.isDisposed) {
       // The source is gone but the expanded view is still on screen. Let the
-      // controller keep collapsing it; the collapse fades out in place.
-      attachExpandableController(_controller, _OrphanedRouteDelegate(route));
+      // controller keep collapsing it (the collapse fades out in place),
+      // unless a replacement widget has already taken the controller over.
+      if (!_controller.isAttached) {
+        attachExpandableController(
+          _controller,
+          _orphanDelegate = _OrphanedRouteDelegate(route),
+        );
+      }
     } else {
       _ownedController?.dispose();
     }
@@ -735,17 +788,14 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     }
     final double drag = route.dragProgress.value;
     final double value = route.animation?.value ?? 0;
-    updateExpandableController(
-      _controller,
-      progress: drag > 0 ? 1 - drag : value,
-    );
+    _updateController(progress: drag > 0 ? 1 - drag : value);
   }
 
   void _handleDragging(ExpandableAnimationRoute route) {
     if (!identical(route, _route) || route.isDisposed) {
       return;
     }
-    updateExpandableController(_controller, isDragging: route.isDragging.value);
+    _updateController(isDragging: route.isDragging.value);
   }
 
   void _handleRouteDisposed(ExpandableAnimationRoute route) {
@@ -759,7 +809,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     final bool wasOpen = _phase != ExpandableAnimationPhase.collapsed;
     _route = null;
     _completeExpand();
-    updateExpandableController(_controller, progress: 0, isDragging: false);
+    _updateController(progress: 0, isDragging: false);
     _setPhase(ExpandableAnimationPhase.collapsed);
     _completeCollapse();
     if (mounted) {
@@ -768,8 +818,13 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
         widget.onCollapsed?.call();
       }
     } else {
-      // The source was disposed while expanded; the owned controller
-      // outlived it only to serve the expanded route.
+      // The source was disposed while expanded; the orphaned view is gone
+      // now, so release the controller. An owned controller outlived the
+      // source only to serve that view.
+      if (_orphanDelegate case final _OrphanedRouteDelegate orphan) {
+        detachExpandableController(_controller, orphan);
+        _orphanDelegate = null;
+      }
       _ownedController?.dispose();
       _ownedController = null;
     }
@@ -780,7 +835,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       return;
     }
     _phase = phase;
-    updateExpandableController(_controller, phase: phase);
+    _updateController(phase: phase);
     if (mounted) {
       widget.onPhaseChanged?.call(phase);
     }

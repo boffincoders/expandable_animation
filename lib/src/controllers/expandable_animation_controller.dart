@@ -205,6 +205,14 @@ void detachExpandableController(
   }
 }
 
+/// Whether [controller] is attached to exactly [delegate]. Internal; not
+/// exported.
+bool isExpandableControllerAttachedTo(
+  ExpandableAnimationController controller,
+  ExpandableAnimationDelegate delegate,
+) =>
+    identical(controller._delegate, delegate);
+
 /// Pushes new state into [controller]. Internal; not exported.
 void updateExpandableController(
   ExpandableAnimationController controller, {
