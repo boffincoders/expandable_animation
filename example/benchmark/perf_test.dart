@@ -4,7 +4,9 @@
 // example/build/benchmark/*.json.
 // ignore_for_file: unawaited_futures
 
+import 'package:expandable_animation/expandable_animation.dart';
 import 'package:expandable_animation_example/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -65,4 +67,99 @@ void main() {
       }
     }, reportKey: 'drag_to_dismiss');
   });
+
+  // Control scenarios: the same transitions with plain content, so the cost of
+  // the package itself can be told apart from the cost of the example's
+  // gradient artwork.
+  Future<void> cycleControl(
+    WidgetTester tester, {
+    required String reportKey,
+    double blur = 0,
+    ExpandableAnimationPhysics? physics,
+  }) async {
+    final ExpandableAnimationController controller =
+        ExpandableAnimationController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_PlainCardApp(
+      controller: controller,
+      blur: blur,
+      physics: physics,
+    ));
+    await tester.pumpAndSettle();
+    await binding.watchPerformance(() async {
+      for (int i = 0; i < _cycles; i++) {
+        controller.expand();
+        await tester.pumpAndSettle();
+        controller.collapse();
+        await tester.pumpAndSettle();
+      }
+    }, reportKey: reportKey);
+  }
+
+  testWidgets('control: plain card to fullscreen', (WidgetTester tester) async {
+    await cycleControl(tester, reportKey: 'control_plain_card');
+  });
+
+  testWidgets('control: plain spring card with blur',
+      (WidgetTester tester) async {
+    await cycleControl(
+      tester,
+      reportKey: 'control_plain_blur',
+      blur: 6,
+      physics: ExpandableAnimationPhysics.snappy,
+    );
+  });
+}
+
+/// A minimal app with one plain card: solid colors and text only.
+class _PlainCardApp extends StatelessWidget {
+  const _PlainCardApp({
+    required this.controller,
+    required this.blur,
+    required this.physics,
+  });
+
+  final ExpandableAnimationController controller;
+  final double blur;
+  final ExpandableAnimationPhysics? physics;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            for (int i = 0; i < 12; i++)
+              ListTile(title: Text('Background row $i')),
+            SizedBox(
+              height: 220,
+              child: ExpandableAnimation(
+                controller: controller,
+                borderRadius: BorderRadius.circular(24),
+                backgroundBlur: blur,
+                physics: physics,
+                collapsedColor: Colors.indigo,
+                expandedColor: Colors.white,
+                expandedBuilder: (BuildContext context) => Material(
+                  child: ListView(
+                    children: <Widget>[
+                      Container(height: 300, color: Colors.indigo),
+                      for (int i = 0; i < 20; i++)
+                        ListTile(title: Text('Detail row $i')),
+                    ],
+                  ),
+                ),
+                child: const Center(
+                  child: Text('Plain card',
+                      style: TextStyle(color: Colors.white, fontSize: 24)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
