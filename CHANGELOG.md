@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.0
 
 - Faster background blur: the blur now keeps its full radius and fades in
   with opacity instead of animating its radius from zero. On a Snapdragon
