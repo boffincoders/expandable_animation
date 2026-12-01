@@ -102,8 +102,9 @@ class _ExpandableAnimationZoomableState
   /// dismiss drag (decided on its first movement).
   bool _mayForward = false;
 
-  /// Pointers kept out of the dismiss drag because they went down while the
-  /// content was zoomed in, so they pan instead.
+  /// Pointers kept out of the surface's own dismiss drag. The viewer handles
+  /// every pointer itself: one finger is forwarded to the dismiss drag (or
+  /// pans while zoomed in), two fingers pinch.
   final Map<int, ExpandableDismissDragScope> _blocked =
       <int, ExpandableDismissDragScope>{};
   Offset? _doubleTapPosition;
@@ -195,9 +196,11 @@ class _ExpandableAnimationZoomableState
   // ---------------------------------------------------------------------------
 
   void _handlePointerDown(PointerDownEvent event) {
-    if (!_isZoomed) {
-      return;
-    }
+    // Keep every pointer away from the surface's own vertical dismiss drag.
+    // Otherwise, when a pinch starts with any vertical movement, the first
+    // finger is claimed by the dismiss drag before the second finger turns
+    // the gesture into a pinch. One-finger dismiss still works: it is
+    // forwarded through the scope in _handleInteractionUpdate.
     final ExpandableDismissDragScope? scope =
         ExpandableDismissDragScope.maybeOf(context);
     if (scope != null) {

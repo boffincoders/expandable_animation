@@ -3,6 +3,15 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Fixed: in `ExpandableAnimationZoomable`, a pinch that started with any
+  vertical movement (a diagonal or up-and-down pinch, the usual way people
+  pinch) was taken by drag-to-dismiss instead of zooming. Every finger on the
+  zoomable area is now kept away from the surface's own dismiss drag; a
+  one-finger drag still dismisses (forwarded by the zoomable), and two fingers
+  always pinch.
+
 ## 0.4.0
 
 - Faster background blur: the blur now keeps its full radius and fades in

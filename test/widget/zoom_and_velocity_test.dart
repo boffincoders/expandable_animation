@@ -299,6 +299,33 @@ void main() {
       expect(controller.isExpanded, isTrue);
     });
 
+    for (final (String name, Offset spread) in <(String, Offset)>[
+      ('diagonal', const Offset(20, 20)),
+      ('vertical', const Offset(0, 20)),
+    ]) {
+      testWidgets('a $name pinch zooms instead of dismissing',
+          (WidgetTester tester) async {
+        final ExpandableAnimationController controller =
+            await pumpViewer(tester);
+        // Both fingers go down together and move apart; the first one moves
+        // up (or up and left), which a vertical dismiss drag could claim.
+        const Offset center = Offset(200, 400);
+        final TestGesture a = await tester.startGesture(center - spread);
+        final TestGesture b =
+            await tester.startGesture(center + spread, pointer: 2);
+        for (int i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 70));
+          await a.moveBy(-spread);
+          await b.moveBy(spread);
+        }
+        await a.up();
+        await b.up();
+        await tester.pumpAndSettle();
+        expect(scaleOf(transform), greaterThan(1.5));
+        expect(controller.isExpanded, isTrue);
+      });
+    }
+
     testWidgets('a second finger turns a dismiss drag into a pinch',
         (WidgetTester tester) async {
       final ExpandableAnimationController controller = await pumpViewer(tester);
