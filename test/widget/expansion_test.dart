@@ -2,6 +2,8 @@
 // frames and inspect intermediate states.
 // ignore_for_file: unawaited_futures
 
+import 'dart:ui';
+
 import 'package:expandable_animation/expandable_animation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -418,6 +420,48 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(isRouteShown(), isFalse);
+  });
+
+  testWidgets('the blur keeps its radius and fades in with opacity',
+      (WidgetTester tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      harness(
+        ExpandableAnimation(
+          backgroundBlur: 8,
+          backgroundOpacity: 0.5,
+          curve: Curves.linear,
+          duration: duration,
+          expandedBuilder: expandedPage,
+          child: sourceCard(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(sourceKey));
+    await tester.pump();
+    await tester.pump(duration ~/ 2);
+
+    final BackdropFilter filter =
+        tester.widget<BackdropFilter>(find.byType(BackdropFilter));
+    expect(filter.filter, ImageFilter.blur(sigmaX: 8, sigmaY: 8));
+    final Opacity fade = tester.widget<Opacity>(
+      find.ancestor(
+        of: find.byType(BackdropFilter),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(fade.opacity, closeTo(0.5, 0.01));
+
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Opacity>(find.ancestor(
+            of: find.byType(BackdropFilter),
+            matching: find.byType(Opacity),
+          ))
+          .opacity,
+      1,
+    );
   });
 
   testWidgets('dismissOnBackgroundTap false keeps the view open',
