@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.1
 
 - Fixed: in `ExpandableAnimationZoomable`, a pinch that started with any
   vertical movement (a diagonal or up-and-down pinch, the usual way people
