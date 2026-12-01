@@ -442,32 +442,43 @@ platform channels other than optional haptic feedback.
 - The collapsed copy stops painting once the expansion completes.
 - `backgroundBlur` re-renders everything behind the view every frame. It is
   off by default; profile before enabling it, especially on the web and
-  low-end devices.
+  low-end devices. The blur keeps a constant radius and fades in with opacity,
+  which is cheaper than animating the radius.
 - Measured frame times are below. Measure your own app with
   `./scripts/benchmark.sh -d <device>` (profile mode).
 
 ### Measured frame times
 
 Profile mode, Flutter 3.47.9, the example app, 8 open/close cycles per
-scenario (`example/benchmark/perf_test.dart`), measured on 2026-11-30.
+scenario (`example/benchmark/perf_test.dart`), measured on 2026-12-01.
 Times are averages in milliseconds per frame; "over budget" counts frames
-slower than 16.7 ms. Frame times include the example's own content (generated
-gradient artwork), not only the package.
+slower than 16.7 ms. The first three scenarios include the example's own
+content (generated gradient artwork); the "plain content" scenarios use solid
+colors and text, so they show the cost of the package itself.
 
 | Device | Scenario | Build avg | Raster avg | Raster p90 | Over budget (build / raster) |
 | --- | --- | --- | --- | --- | --- |
-| iPhone 12 | Card to fullscreen with slot | 1.10 | 3.04 | 5.48 | 0 / 9 of 446 |
-| iPhone 12 | Spring card with blur (sigma 6) | 0.60 | 3.40 | 7.67 | 0 / 15 of 555 |
-| iPhone 12 | Drag to dismiss | 1.28 | 1.97 | 2.62 | 0 / 1 of 1099 |
-| Android, Snapdragon 765G | Card to fullscreen with slot | 2.71 | 10.82 | 18.42 | 5 / 54 of 409 |
-| Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.32 | 15.81 | 28.66 | 3 / 198 of 469 |
-| Android, Snapdragon 765G | Drag to dismiss | 3.95 | 9.32 | 13.43 | 19 / 53 of 1068 |
-| MacBook Pro, M1 Pro | Card to fullscreen with slot | 0.41 | 8.40 | 12.56 | 0 / 35 of 694 |
-| MacBook Pro, M1 Pro | Spring card with blur (sigma 6) | 0.33 | 5.86 | 10.58 | 0 / 36 of 926 |
-| MacBook Pro, M1 Pro | Drag to dismiss | 0.32 | 4.74 | 5.33 | 0 / 0 of 1925 |
+| iPhone 12 | Card to fullscreen with slot | 1.16 | 2.45 | 4.13 | 0 / 5 of 455 |
+| iPhone 12 | Spring card with blur (sigma 6) | 0.79 | 3.36 | 7.72 | 0 / 19 of 555 |
+| iPhone 12 | Drag to dismiss | 1.51 | 2.00 | 2.77 | 6 / 0 of 1096 |
+| iPhone 12 | Plain content (package only) | 1.28 | 1.42 | 1.77 | 0 / 0 of 448 |
+| iPhone 12 | Plain content with blur (sigma 6) | 1.22 | 1.93 | 2.47 | 0 / 0 of 560 |
+| Android, Snapdragon 765G | Card to fullscreen with slot | 2.64 | 8.74 | 14.27 | 3 / 36 of 419 |
+| Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.33 | 14.13 | 23.97 | 4 / 190 of 482 |
+| Android, Snapdragon 765G | Drag to dismiss | 4.31 | 7.25 | 9.34 | 23 / 6 of 1053 |
+| Android, Snapdragon 765G | Plain content (package only) | 3.54 | 4.65 | 6.00 | 11 / 1 of 415 |
+| Android, Snapdragon 765G | Plain content with blur (sigma 6) | 3.23 | 5.99 | 7.57 | 14 / 3 of 519 |
+| MacBook Pro, M1 Pro | Card to fullscreen with slot | 0.36 | 7.88 | 11.64 | 0 / 19 of 710 |
+| MacBook Pro, M1 Pro | Spring card with blur (sigma 6) | 0.29 | 4.84 | 8.77 | 0 / 6 of 1004 |
+| MacBook Pro, M1 Pro | Drag to dismiss | 0.32 | 4.74 | 5.28 | 0 / 0 of 1925 |
+| MacBook Pro, M1 Pro | Plain content (package only) | 0.80 | 1.34 | 1.94 | 0 / 0 of 829 |
+| MacBook Pro, M1 Pro | Plain content with blur (sigma 6) | 0.80 | 1.67 | 2.33 | 0 / 0 of 1041 |
 
 Background blur is the most expensive option on mid-range Android: avoid it,
-or keep the blur radius small, on low-end hardware.
+or keep the blur radius small, on low-end hardware. Since the blur fades in
+at a constant radius, the plain-content blur scenario on the
+Snapdragon 765G phone went from 12.51 to 7.57 ms raster p90 and from 23 to 3
+frames over budget; the iPhone 12 was unchanged.
 
 ## Comparison with related Flutter animation approaches
 
@@ -485,6 +496,19 @@ full pages, and `OpenContainer` follows the Material container transform
 specification closely. Expandable Animation focuses on interactive,
 gesture-driven expansion with one wrapper.
 
+## Navigation
+
+- **Nested navigators**: by default the view opens on the root navigator and
+  covers bottom navigation bars. Set `useRootNavigator: false` to open it
+  inside the nearest navigator, such as a tab's, so the bar stays visible.
+  For the system back button to reach a nested navigator, wrap it in
+  `NavigatorPopHandler`, as with any nested navigator.
+- **Android predictive back**: with `android:enableOnBackInvokedCallback="true"`
+  in your manifest, a completed back gesture collapses the view and a
+  cancelled one leaves it open. The view does not follow the finger during
+  the gesture (no predictive preview); a `PopScope` inside it can still veto
+  the pop.
+
 ## Known limitations
 
 - The child and the expanded view are separate widget instances. Keep state
@@ -495,6 +519,9 @@ gesture-driven expansion with one wrapper.
 - A plain `InteractiveViewer` inside the expanded view competes with
   drag-to-dismiss; use `ExpandableAnimationZoomable` instead.
 - A pointer cancelled by the system mid-drag is treated like a release.
+- The expanded view is not a `Material`. Material widgets that need one, such
+  as `ListTile` or `InkWell`, must be inside a `Material` or `Scaffold` in
+  `expandedBuilder`.
 
 ## Documentation
 

@@ -183,8 +183,15 @@ controller.dispose();</code></pre>
 
   <h2 id="navigation">Navigation, themes and state</h2>
   <ul>
-    <li>The expanded view is a modal route on the root navigator (configurable). The back button, Escape and
-      <code>Navigator.pop</code> collapse it.</li>
+    <li>The expanded view is a modal route on the root navigator, so it covers bottom navigation bars. The back
+      button, Escape and <code>Navigator.pop</code> collapse it.</li>
+    <li><strong>Nested navigators:</strong> with <code>useRootNavigator: false</code> the view opens inside the
+      nearest navigator, such as a tab's, and the bar stays visible. For the system back button to reach a nested
+      navigator, wrap it in <code>NavigatorPopHandler</code>, as with any nested navigator.</li>
+    <li><strong>Android predictive back:</strong> with <code>android:enableOnBackInvokedCallback="true"</code>,
+      a completed back gesture collapses the view and a cancelled one leaves it open. The view does not follow
+      the finger during the gesture (no predictive preview), and a <code>PopScope</code> inside it can still
+      veto the pop.</li>
     <li>Inherited themes (<code>Theme</code>, <code>CupertinoTheme</code>, <code>IconTheme</code>,
       <code>DefaultTextStyle</code> and others) are captured at the source and applied to the expanded view.</li>
     <li>The child and the expanded content are separate widget instances. Keep shared state, such as music
@@ -209,9 +216,10 @@ controller.dispose();</code></pre>
     <li>Both layers keep fixed constraints while the surface animates, so their subtrees are not re-laid out
       every frame; only a scale transform changes.</li>
     <li>The collapsed copy stops painting after the expansion finishes.</li>
-    <li><code>backgroundBlur</code> is the most expensive option; it is off by default.</li>
+    <li><code>backgroundBlur</code> is the most expensive option; it is off by default. The blur keeps a constant
+      radius and fades in with opacity, which is cheaper than animating the radius.</li>
     <li>Measured profile-mode frame times for iPhone 12, a Snapdragon 765G Android phone and an M1 Pro
-      MacBook Pro are in the <a href="https://github.com/boffincoders/expandable_animation#measured-frame-times" rel="noopener">README</a>.</li>
+      MacBook Pro are on the <a href="{{ROOT}}benchmarks/">Benchmarks</a> page.</li>
   </ul>
 
   <h2 id="limitations">Known limitations</h2>
@@ -219,5 +227,8 @@ controller.dispose();</code></pre>
     <li>A plain <code>InteractiveViewer</code> competes with drag-to-dismiss; use
       <code>ExpandableAnimationZoomable</code> instead.</li>
     <li>Inherited widgets other than themes are not carried into the expanded view.</li>
+    <li>The expanded view is not a <code>Material</code>. Widgets that need one, such as <code>ListTile</code> or
+      <code>InkWell</code>, must be inside a <code>Material</code> or <code>Scaffold</code> in
+      <code>expandedBuilder</code>.</li>
   </ul>
 </article>

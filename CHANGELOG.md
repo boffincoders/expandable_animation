@@ -5,6 +5,25 @@ All notable changes to this package are documented here. This project follows
 
 ## Unreleased
 
+- Faster background blur: the blur now keeps its full radius and fades in
+  with opacity instead of animating its radius from zero. On a Snapdragon
+  765G phone this cut the 90th percentile raster time of a blurred transition
+  from 12.5 ms to 7.6 ms, and frames over budget from 23 to 3 (plain
+  content). The scrim and the final look are unchanged; mid-transition the
+  blur cross-fades in instead of growing.
+- Fixed: replacing an `ExpandableAnimation` with a new one that shares its
+  controller in the same frame (for example after a key change or inside an
+  `AnimatedSwitcher`) threw "can only be attached to one ExpandableAnimation".
+  The replacement now takes the controller over and reports its own state.
+- Fixed: when the page holding an expanded source was removed together with
+  the expanded view (for example by `pushAndRemoveUntil`), the controller
+  stayed attached and kept reporting the old phase.
+- Tested and documented: nested navigators (`useRootNavigator: false`),
+  Android predictive back (committed gestures collapse, cancelled ones do
+  not, `PopScope` can veto), gestures inside the expanded view (sliders,
+  `Dismissible`, horizontal lists, nested lists, `DraggableScrollableSheet`,
+  text fields) and source lifecycle edge cases.
+- The example app enables Android predictive back.
 - The package description now states that it is not an accordion or
   `ExpansionTile` replacement.
 - Added a test that the transition works inside a `CupertinoApp`.
