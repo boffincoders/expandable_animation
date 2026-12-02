@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.5.0
 
 - Fixed: releasing a dismiss drag made `ExpandableAnimationController.progress`
   jump back up (to about `0.95`) before it fell. It now falls continuously from
