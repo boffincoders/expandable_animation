@@ -3,6 +3,21 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Fixed: releasing a dismiss drag made `ExpandableAnimationController.progress`
+  jump back up (to about `0.95`) before it fell. It now falls continuously from
+  the value it had when the finger lifted.
+- Fixed: calling `expand()` while a collapse was running made the view jump
+  when that collapse came from a released drag or used `physics`. The new
+  expansion now starts from the frame on screen.
+- Fixed: removing and re-adding an `ExpandableAnimationSlot` while its shared
+  element was in flight could throw while painting.
+- Tests: regression tests for every fixed bug, seeded random input sequences
+  (taps, controller calls, back, drags) checked against invariants, frame
+  continuity checks for interrupted transitions, and one-, two- and
+  three-finger transitions.
+
 ## 0.4.1
 
 - Fixed: in `ExpandableAnimationZoomable`, a pinch that started with any
