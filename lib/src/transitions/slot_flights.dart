@@ -113,7 +113,12 @@ class SlotFlightParentData extends ContainerBoxParentData<RenderBox> {
 }
 
 RenderBox? _boxOf(GlobalKey? key) {
-  final RenderObject? object = key?.currentContext?.findRenderObject();
+  // Element.renderObject rather than findRenderObject(): a slot removed in
+  // this frame can still be reached through its key while it is no longer
+  // active, and findRenderObject() asserts on such elements. A detached
+  // render object is rejected below.
+  final BuildContext? context = key?.currentContext;
+  final RenderObject? object = context is Element ? context.renderObject : null;
   return object is RenderBox && object.attached && object.hasSize
       ? object
       : null;
