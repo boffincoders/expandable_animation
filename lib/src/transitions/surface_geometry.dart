@@ -91,6 +91,85 @@ SurfaceGeometry lerpSurfaceGeometry({
   );
 }
 
+/// Transition values closer than this are treated as equal by the handoff
+/// helpers, to avoid dividing by a vanishing span.
+const double _kHandoffEpsilon = 1e-6;
+
+/// The surface as it was drawn in one frame.
+///
+/// A route records its latest frame so that a route interrupting it (an
+/// expansion that starts while a collapse is running) continues from exactly
+/// what was on screen, whatever curve, spring or drag produced it.
+@immutable
+class SurfaceFrame {
+  /// Creates a record of one drawn frame.
+  const SurfaceFrame({
+    required this.geometry,
+    required this.progress,
+    required this.backgroundFactor,
+  });
+
+  /// The surface geometry that was drawn.
+  final SurfaceGeometry geometry;
+
+  /// The visual transition value that was drawn (colors, crossfades, slots).
+  final double progress;
+
+  /// The background strength that was drawn, from `0.0` to `1.0`.
+  final double backgroundFactor;
+}
+
+/// Maps the transition value [t] of a route that took over at [start] from a
+/// transition that showed [from] at that moment.
+///
+/// The result follows a path through `(0, 0)`, `(start, from)` and `(1, 1)`,
+/// so it continues from the interrupted value and still reaches both ends.
+double handoffValue({
+  required double t,
+  required double start,
+  required double from,
+}) {
+  if (t >= start) {
+    final double span = 1 - start;
+    if (span <= _kHandoffEpsilon) {
+      return t >= 1 ? 1 : from;
+    }
+    return from + (1 - from) * (t - start) / span;
+  }
+  if (start <= _kHandoffEpsilon) {
+    return t;
+  }
+  return from * t / start;
+}
+
+/// The geometry of a route that took over at [start] from a transition that
+/// drew [from]: from [source] (at `0`) through [from] (at [start]) to
+/// [destination] (at `1`). [t] may exceed `1` for overshooting springs.
+SurfaceGeometry handoffSurfaceGeometry({
+  required SurfaceGeometry source,
+  required SurfaceGeometry from,
+  required SurfaceGeometry destination,
+  required double t,
+  required double start,
+}) {
+  if (t >= start) {
+    final double span = 1 - start;
+    final double fraction =
+        span <= _kHandoffEpsilon ? (t >= 1 ? 1 : 0) : (t - start) / span;
+    return _lerpGeometry(from, destination, fraction);
+  }
+  return _lerpGeometry(source, from, start <= _kHandoffEpsilon ? 1 : t / start);
+}
+
+SurfaceGeometry _lerpGeometry(SurfaceGeometry a, SurfaceGeometry b, double t) {
+  return SurfaceGeometry(
+    rect: Rect.lerp(a.rect, b.rect, t)!,
+    borderRadius:
+        _nonNegative(BorderRadius.lerp(a.borderRadius, b.borderRadius, t)!),
+    opacity: lerpDouble(a.opacity, b.opacity, t)!.clamp(0.0, 1.0),
+  );
+}
+
 BorderRadius _nonNegative(BorderRadius radius) {
   Radius clamp(Radius r) => Radius.elliptical(
         r.x < 0 ? 0 : r.x,

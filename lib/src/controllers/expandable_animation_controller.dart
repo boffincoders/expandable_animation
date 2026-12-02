@@ -81,7 +81,9 @@ class ExpandableAnimationController extends ChangeNotifier {
   ///
   /// This is linear in time; the visual position also depends on the curve
   /// or spring. While the user drags to dismiss, progress decreases as the
-  /// drag approaches its full extent.
+  /// drag approaches its full extent, and after a dismissing release it keeps
+  /// falling from that value to `0.0`. It never jumps when a transition is
+  /// interrupted.
   double get progress => _progress;
 
   /// Whether the user is currently dragging the expanded view to dismiss it.

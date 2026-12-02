@@ -11,6 +11,7 @@ import '../models/expandable_animation_mode.dart';
 import '../models/expandable_animation_phase.dart';
 import '../transitions/expandable_animation_route.dart';
 import '../transitions/source_registry.dart';
+import '../transitions/surface_geometry.dart' show SurfaceFrame;
 import 'expandable_animation_scope.dart';
 import 'expandable_animation_theme.dart';
 import 'resolved_expandable_animation.dart';
@@ -675,6 +676,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       return Future<void>.value();
     }
     double initialValue = 0;
+    SurfaceFrame? startFrame;
     final ExpandableAnimationRoute? current = _route;
     if (current != null && !current.isDisposed) {
       switch (current.animation!.status) {
@@ -684,7 +686,8 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
         case AnimationStatus.reverse:
           // Interrupt the collapse: finish the old route instantly and
           // continue from the same position in a new one.
-          initialValue = current.animation!.value;
+          initialValue = _routeProgress(current);
+          startFrame = current.lastFrame;
           _route = null;
           current.finishImmediately();
         case AnimationStatus.dismissed:
@@ -713,6 +716,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
       reduceMotion: config.respectReducedMotion &&
           (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
       initialValue: initialValue,
+      startFrame: startFrame,
       onStatusChanged: _handleRouteStatus,
       onValueChanged: _handleRouteValue,
       onDisposed: (ExpandableAnimationRoute disposed) {
@@ -786,9 +790,18 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     if (!identical(route, _route) || route.isDisposed) {
       return;
     }
+    _updateController(progress: _routeProgress(route));
+  }
+
+  /// The progress reported for [route]: the drag while dragging, otherwise
+  /// the animation value, scaled by the progress at which a dismiss drag was
+  /// released so the collapse continues from there.
+  static double _routeProgress(ExpandableAnimationRoute route) {
     final double drag = route.dragProgress.value;
-    final double value = route.animation?.value ?? 0;
-    _updateController(progress: drag > 0 ? 1 - drag : value);
+    if (drag > 0) {
+      return 1 - drag;
+    }
+    return (route.animation?.value ?? 0) * route.releaseProgress;
   }
 
   void _handleDragging(ExpandableAnimationRoute route) {
@@ -846,8 +859,7 @@ class _ExpandableAnimationState extends State<ExpandableAnimation>
     updateExpandableController(
       _controller,
       phase: _phase,
-      progress:
-          route == null || route.isDisposed ? 0 : (route.animation?.value ?? 0),
+      progress: route == null || route.isDisposed ? 0 : _routeProgress(route),
       isDragging: route != null && !route.isDisposed && route.isDragging.value,
     );
   }

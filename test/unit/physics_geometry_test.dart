@@ -272,4 +272,52 @@ void main() {
       const EdgeInsets.fromLTRB(10, 20, 10, 30),
     );
   });
+
+  group('handoff', () {
+    test('handoffValue passes through the interrupted value', () {
+      expect(handoffValue(t: 0, start: 0.6, from: 0.3), 0);
+      expect(handoffValue(t: 0.3, start: 0.6, from: 0.3), closeTo(0.15, 1e-9));
+      expect(handoffValue(t: 0.6, start: 0.6, from: 0.3), closeTo(0.3, 1e-9));
+      expect(handoffValue(t: 0.8, start: 0.6, from: 0.3), closeTo(0.65, 1e-9));
+      expect(handoffValue(t: 1, start: 0.6, from: 0.3), closeTo(1, 1e-9));
+      // Overshooting springs continue past 1.
+      expect(handoffValue(t: 1.1, start: 0.6, from: 0.3), greaterThan(1));
+    });
+
+    test('handoffValue handles starts at either end', () {
+      expect(handoffValue(t: 0.5, start: 0, from: 0), 0.5);
+      expect(handoffValue(t: 1, start: 1, from: 0.4), 1);
+      expect(handoffValue(t: 0.5, start: 1, from: 0.4), closeTo(0.2, 1e-9));
+    });
+
+    test('handoffSurfaceGeometry goes source, from, destination', () {
+      const SurfaceGeometry source = SurfaceGeometry(
+        rect: Rect.fromLTWH(100, 400, 200, 100),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      );
+      const SurfaceGeometry from = SurfaceGeometry(
+        rect: Rect.fromLTWH(50, 300, 300, 400),
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+        opacity: 0.5,
+      );
+      const SurfaceGeometry destination = SurfaceGeometry(
+        rect: Rect.fromLTWH(0, 0, 400, 800),
+        borderRadius: BorderRadius.zero,
+      );
+      SurfaceGeometry at(double t) => handoffSurfaceGeometry(
+            source: source,
+            from: from,
+            destination: destination,
+            t: t,
+            start: 0.5,
+          );
+      expect(at(0), source);
+      expect(at(0.5), from);
+      expect(at(1), destination);
+      expect(at(0.75).rect, const Rect.fromLTWH(25, 150, 350, 600));
+      expect(at(0.75).opacity, 0.75);
+      // Radii never go negative when a spring overshoots.
+      expect(at(1.2).borderRadius.topLeft.x, greaterThanOrEqualTo(0));
+    });
+  });
 }

@@ -98,8 +98,44 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
   /// The transition value used for geometry: curved normally, linear while a
   /// velocity-matched spring drives the collapse (the spring already shapes
   /// the motion, so applying the reverse curve on top would distort it).
-  double get _progress =>
+  double get _rawProgress =>
       _route.isSpringCollapse ? _route.animation!.value : _curved.value;
+
+  /// The frame this route continues from after interrupting another route's
+  /// collapse. Ignored once a dismiss drag is released, which starts its own
+  /// collapse from the released geometry.
+  SurfaceFrame? get _startFrame =>
+      _route.releaseGeometry == null ? _route.startFrame : null;
+
+  /// The position on the handoff path of a route that interrupted another:
+  /// linear up to [ExpandableAnimationRoute.initialValue] (back towards the
+  /// source), and beyond it the forward curve or spring restarted over the
+  /// remaining time, so the motion to the target is a whole curve instead
+  /// of the tail of one (the tail of a spring has almost no motion left).
+  double get _handoffPosition {
+    final double value = _route.animation!.value;
+    final double start = _route.initialValue;
+    if (value <= start || start >= 1) {
+      return value;
+    }
+    return start +
+        (1 - start) * _curved.curve.transform((value - start) / (1 - start));
+  }
+
+  /// The visual transition value: [_rawProgress], or the continuation of the
+  /// interrupted route's last frame when there is one.
+  double get _progress {
+    final SurfaceFrame? start = _startFrame;
+    if (start == null) {
+      return _rawProgress;
+    }
+    return handoffValue(
+      t: _handoffPosition,
+      start: _route.initialValue,
+      from: start.progress,
+    );
+  }
+
   ResolvedExpandableAnimation get _config => _route.config.value;
   ExpandableAnimationGestureConfig get _gestures => _config.gestureConfig;
 
@@ -332,15 +368,13 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
       collapsedRadius: config.borderRadius,
       config: _gestures,
     );
-    final double backgroundFactor =
-        1 - dragProgress(offset: offset, extent: _dragExtent);
     _route
       ..releaseGeometry = released
-      ..releaseBackgroundFactor = backgroundFactor;
+      ..releaseProgress = 1 - dragProgress(offset: offset, extent: _dragExtent);
     if (!_route.requestPop()) {
       _route
         ..releaseGeometry = null
-        ..releaseBackgroundFactor = 1;
+        ..releaseProgress = 1;
       return false;
     }
     _resetDrag();
@@ -700,18 +734,47 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
     final BorderRadius destinationRadius =
         released?.borderRadius ?? config.expandedBorderRadius;
 
-    SurfaceGeometry geometry = lerpSurfaceGeometry(
-      source: _route.source.value,
-      destination: destination,
-      sourceRadius: config.borderRadius,
-      destinationRadius: destinationRadius,
-      t: t,
-    );
+    SurfaceGeometry geometry;
+    double backgroundFactor;
+    final SurfaceFrame? start = _startFrame;
+    if (start != null) {
+      final double position = _handoffPosition;
+      final double startValue = _route.initialValue;
+      geometry = handoffSurfaceGeometry(
+        source: lerpSurfaceGeometry(
+          source: _route.source.value,
+          destination: destination,
+          sourceRadius: config.borderRadius,
+          destinationRadius: destinationRadius,
+          t: 0,
+        ),
+        from: start.geometry,
+        destination: SurfaceGeometry(
+          rect: destination,
+          borderRadius: destinationRadius,
+        ),
+        t: position,
+        start: startValue,
+      );
+      backgroundFactor = handoffValue(
+        t: position,
+        start: startValue,
+        from: start.backgroundFactor,
+      ).clamp(0.0, 1.0);
+    } else {
+      geometry = lerpSurfaceGeometry(
+        source: _route.source.value,
+        destination: destination,
+        sourceRadius: config.borderRadius,
+        destinationRadius: destinationRadius,
+        t: t,
+      );
+      backgroundFactor = t.clamp(0.0, 1.0);
+    }
 
-    double backgroundFactor = t.clamp(0.0, 1.0);
     final double offset = _dragOffset.value;
     if (released != null) {
-      backgroundFactor *= _route.releaseBackgroundFactor;
+      backgroundFactor *= _route.releaseProgress;
     } else if (offset > 0) {
       final ExpandableAnimationDismissDirection direction =
           _dragDirection ?? ExpandableAnimationDismissDirection.down;
@@ -731,6 +794,11 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
     final Color expandedColor = config.expandedColor ?? collapsedColor;
     final Color surfaceColor =
         Color.lerp(collapsedColor, expandedColor, t.clamp(0.0, 1.0))!;
+    _route.lastFrame = SurfaceFrame(
+      geometry: geometry,
+      progress: t,
+      backgroundFactor: backgroundFactor,
+    );
 
     return Stack(
       children: <Widget>[

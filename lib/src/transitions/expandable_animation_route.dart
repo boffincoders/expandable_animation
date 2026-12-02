@@ -26,6 +26,7 @@ class ExpandableAnimationRoute extends PopupRoute<void> {
     required this.onValueChanged,
     required this.onDisposed,
     this.initialValue = 0,
+    this.startFrame,
   })  : config = ValueNotifier<ResolvedExpandableAnimation>(config),
         capturedThemes = ValueNotifier<CapturedThemes>(capturedThemes),
         source = ValueNotifier<Rect?>(sourceRect);
@@ -58,6 +59,15 @@ class ExpandableAnimationRoute extends PopupRoute<void> {
   /// interrupts a collapse that was already in progress.
   final double initialValue;
 
+  /// The last frame drawn by the route this one interrupted, if any. The
+  /// surface continues from it instead of jumping to the position that
+  /// [initialValue] alone would give.
+  final SurfaceFrame? startFrame;
+
+  /// The latest frame the surface drew, recorded so an interrupting route can
+  /// continue from it.
+  SurfaceFrame? lastFrame;
+
   /// The widget configuration. Updated when the owning widget rebuilds.
   final ValueNotifier<ResolvedExpandableAnimation> config;
 
@@ -81,8 +91,12 @@ class ExpandableAnimationRoute extends PopupRoute<void> {
   /// left it.
   SurfaceGeometry? releaseGeometry;
 
-  /// The background strength at the moment a dismiss drag was released.
-  double releaseBackgroundFactor = 1;
+  /// The progress at the moment a dismiss drag was released: `1.0` minus the
+  /// drag progress, or `1.0` without a release.
+  ///
+  /// The collapse that follows a release scales both the background and the
+  /// reported progress by this value, so neither jumps back up on release.
+  double releaseProgress = 1;
 
   bool _disposed = false;
 
