@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.1
 
 - Tested on a physical iPad (9th generation, iPadOS 27): the example's
   integration tests pass, including the rotation tests, with the device
