@@ -192,6 +192,9 @@ controller.dispose();</code></pre>
       a completed back gesture collapses the view and a cancelled one leaves it open. The view does not follow
       the finger during the gesture (no predictive preview), and a <code>PopScope</code> inside it can still
       veto the pop.</li>
+    <li><strong>go_router:</strong> works with <code>StatefulShellRoute</code> tabs, over the shell or inside a
+      branch. The expanded view has no URL; collapse it before navigating with <code>context.go()</code>. See the
+      <a href="{{ROOT}}examples/go-router/">go_router guide</a>.</li>
     <li>Inherited themes (<code>Theme</code>, <code>CupertinoTheme</code>, <code>IconTheme</code>,
       <code>DefaultTextStyle</code> and others) are captured at the source and applied to the expanded view.</li>
     <li>The child and the expanded content are separate widget instances. Keep shared state, such as music

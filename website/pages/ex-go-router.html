@@ -1,0 +1,82 @@
+---
+title: Flutter go_router Expand Animation with ShellRoute Tabs
+description: Use a card-to-fullscreen expand animation in a go_router app: StatefulShellRoute tabs, bottom navigation bars, back handling and URL navigation.
+path: examples/go-router/
+heading: Using ExpandableAnimation with go_router
+section: examples
+schema: article
+---
+<article>
+  <p><code>ExpandableAnimation</code> works in apps routed with <a href="https://pub.dev/packages/go_router">go_router</a>,
+  including bottom navigation tabs built with <code>StatefulShellRoute</code>. The package does not depend on
+  go_router; the expanded view is an ordinary Flutter route, so it follows the same rules as any dialog or
+  popup shown in a go_router app. The full example is <code>example/lib/go_router_example.dart</code> in the
+  repository, covered by integration tests on iOS and Android.</p>
+
+  <h2>Over the whole app, or inside a tab</h2>
+  <p>By default the view opens on the root navigator, above the shell, so it covers the bottom navigation bar:</p>
+<pre><code class="language-dart">ExpandableAnimation(
+  expandedBuilder: (context) =&gt; const StoryPage(),
+  child: const StoryCard(),
+)</code></pre>
+  <p>To keep the bar visible, open it in the tab's own navigator with <code>useRootNavigator: false</code>.
+  Each <code>StatefulShellBranch</code> has its own navigator, so the view fills that tab:</p>
+<pre><code class="language-dart">ExpandableAnimation(
+  useRootNavigator: false,
+  expandedBuilder: (context) =&gt; const BookDetails(),
+  child: const BookCard(),
+)</code></pre>
+  <p>With <code>StatefulShellRoute.indexedStack</code>, a view opened inside a tab stays open when the user
+  switches to another tab and back, like the rest of that tab's state.</p>
+
+  <h2>Back button and gestures</h2>
+  <p>System back (including Android's back gesture) collapses the expanded view first, in both setups, before
+  go_router pops any page. Drag-to-dismiss, the close button and <code>controller.collapse()</code> work as
+  in any other app.</p>
+
+  <h2>The expanded view has no URL</h2>
+  <p>The expanded view is a route without a page: it is not part of go_router's location and cannot be
+  opened from a deep link. For content that needs its own link, add a regular <code>GoRoute</code> and offer
+  it from the expanded view.</p>
+  <p>Navigating by URL with <code>context.go()</code> removes a route without a page only when the page under
+  it is removed too. Inside a shell, the shell page stays, so the expanded view would stay on top of the new
+  page. Collapse first, then navigate:</p>
+<pre><code class="language-dart">FilledButton(
+  onPressed: () async {
+    final router = GoRouter.of(context);
+    await ExpandableAnimation.of(context).collapse();
+    router.go('/discover/item/$id');
+  },
+  child: const Text('Open as a page'),
+)</code></pre>
+
+  <h2>Setup in short</h2>
+<pre><code class="language-dart">final router = GoRouter(
+  initialLocation: '/discover',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) =&gt; Scaffold(
+        body: shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: shell.goBranch,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.explore), label: 'Discover'),
+            NavigationDestination(icon: Icon(Icons.library_books), label: 'Library'),
+          ],
+        ),
+      ),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/discover', builder: (context, state) =&gt; const DiscoverTab()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/library', builder: (context, state) =&gt; const LibraryTab()),
+        ]),
+      ],
+    ),
+  ],
+);</code></pre>
+  <p>See also <a href="{{ROOT}}documentation/">the documentation</a> on nested navigators and Android
+  predictive back, and the <a href="{{ROOT}}examples/card-to-fullscreen/">card to fullscreen</a> guide.</p>
+</article>
