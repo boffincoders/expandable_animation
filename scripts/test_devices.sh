@@ -137,22 +137,36 @@ run_on() {
     status=1
     return
   fi
-  local log code=0
-  log="$(mktemp "${TMPDIR:-/tmp}/expandable_animation_devices.XXXXXX")"
-  # --no-uninstall keeps the app on the device: reinstalling on a physical
-  # iPhone makes iOS ask for permissions again every time.
-  (cd "$EXAMPLE_DIR" && flutter test integration_test --no-uninstall -d "$id") \
-    >"$log" 2>&1 || code=$?
-  # Show the runner's final tally (progress lines are separated by \r).
-  tr '\r' '\n' <"$log" | grep -aE 'All tests passed|Some tests failed' | tail -1 || true
-  if [[ $code -eq 0 ]] && grep -aq 'All tests passed' "$log"; then
+  # One test file per run: with several files in one run, a physical iPhone
+  # can stall on a blank screen when the runner relaunches the app for the
+  # next file.
+  local file name log code failed=false
+  for file in "$EXAMPLE_DIR"/integration_test/*_test.dart; do
+    name="$(basename "$file")"
+    code=0
+    log="$(mktemp "${TMPDIR:-/tmp}/expandable_animation_devices.XXXXXX")"
+    # --no-uninstall keeps the app on the device: reinstalling on a physical
+    # iPhone makes iOS ask for permissions again every time.
+    (cd "$EXAMPLE_DIR" &&
+      flutter test "integration_test/$name" --no-uninstall -d "$id") \
+      >"$log" 2>&1 || code=$?
+    # Show the runner's final tally (progress lines are separated by \r).
+    printf '    %s: ' "$name"
+    tr '\r' '\n' <"$log" | grep -aE 'All tests passed|Some tests failed' |
+      tail -1 || echo
+    if [[ $code -eq 0 ]] && grep -aq 'All tests passed' "$log"; then
+      rm -f "$log"
+    else
+      failed=true
+      warn "$name failed on $label (exit $code); full log: $log"
+    fi
+  done
+  if $failed; then
+    results+=("$label ($id): FAILED")
+    status=1
+  else
     results+=("$label ($id): passed")
     ok "$label passed"
-    rm -f "$log"
-  else
-    results+=("$label ($id): FAILED (exit $code)")
-    status=1
-    warn "$label failed; full log: $log"
   fi
 }
 
