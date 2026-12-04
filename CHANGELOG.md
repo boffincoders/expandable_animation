@@ -3,6 +3,19 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Tested on a physical iPad (9th generation, iPadOS 27): the example's
+  integration tests pass, including the rotation tests, with the device
+  turned by hand because iPadOS did not apply the tests' orientation
+  requests. Split View and Stage Manager resizing are not yet validated.
+- Benchmarks: profile-mode frame times and memory for the iPad (9th
+  generation) in the README and on the website.
+- Example: the rotation tests take `--dart-define=MANUAL_ROTATION=true` to
+  wait for a person to turn the device.
+- The minimum supported Flutter (3.27) resolves the package's and the
+  example's dev dependencies again (`flutter_lints` ^5.0.0).
+
 ## 0.6.0
 
 - Fixed: `ExpandableAnimationZoomable` created a new `CurvedAnimation` for

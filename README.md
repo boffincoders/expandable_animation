@@ -415,7 +415,7 @@ platform channels other than optional haptic feedback.
 | Platform | Status |
 | --- | --- |
 | Android | Integration tests pass on a physical phone (Android 13) and the Android emulator (Android 17). |
-| iOS | Integration tests pass on a physical iPhone 12 (iOS 27) and the iOS Simulator. |
+| iOS / iPadOS | Integration tests pass on a physical iPhone 12 (iOS 27), a physical iPad (9th generation, iPadOS 27) and the iOS Simulator. On the iPad the rotation tests ran with the device turned by hand, because iPadOS did not apply the tests' orientation requests (the example app supports multitasking); Split View and Stage Manager resizing are not yet validated. |
 | Web | Built in CI; the live demo was tested manually in Chrome with a mouse. |
 | macOS | Example app builds and its integration tests pass on macOS desktop. |
 | Windows | Expected to work; not yet validated. |
@@ -469,6 +469,15 @@ heavier content in the same plain card.
 | iPhone 12 | 500-row list | 1.34 | 3.89 | 13.59 | 1.77 | 5.22 | 6.44 | 1 / 0 of 448 |
 | iPhone 12 | 12 shared element slots | 1.83 | 3.08 | 5.14 | 1.06 | 1.47 | 1.57 | 0 / 0 of 444 |
 | iPhone 12 | Long article (40 paragraphs) | 0.91 | 1.47 | 7.76 | 2.38 | 6.74 | 11.54 | 0 / 3 of 449 |
+| iPad (9th gen) | Card to fullscreen with slot | 1.25 | 3.18 | 8.99 | 3.03 | 9.60 | 15.96 | 0 / 4 of 451 |
+| iPad (9th gen) | Spring card with blur (sigma 6) | 0.73 | 1.78 | 6.67 | 4.79 | 16.75 | 20.75 | 0 / 34 of 556 |
+| iPad (9th gen) | Drag to dismiss | 1.64 | 2.05 | 14.30 | 2.27 | 3.72 | 5.93 | 8 / 0 of 1105 |
+| iPad (9th gen) | Plain content (package only) | 1.50 | 4.54 | 10.19 | 1.68 | 2.48 | 4.01 | 1 / 0 of 448 |
+| iPad (9th gen) | Plain content with blur (sigma 6) | 1.44 | 2.10 | 10.03 | 2.25 | 3.08 | 3.58 | 0 / 0 of 560 |
+| iPad (9th gen) | 12-megapixel image | 1.02 | 1.24 | 2.06 | 0.92 | 1.27 | 1.43 | 0 / 0 of 448 |
+| iPad (9th gen) | 500-row list | 1.59 | 2.56 | 15.86 | 2.14 | 5.27 | 7.13 | 3 / 0 of 447 |
+| iPad (9th gen) | 12 shared element slots | 1.90 | 3.59 | 4.23 | 1.12 | 1.48 | 1.63 | 0 / 0 of 448 |
+| iPad (9th gen) | Long article (40 paragraphs) | 1.24 | 2.16 | 13.97 | 3.48 | 7.05 | 12.29 | 1 / 3 of 448 |
 | Android, Snapdragon 765G | Card to fullscreen with slot | 3.04 | 7.25 | 17.12 | 9.74 | 24.73 | 31.39 | 6 / 56 of 422 |
 | Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.07 | 4.89 | 15.56 | 13.90 | 26.79 | 38.71 | 4 / 219 of 508 |
 | Android, Snapdragon 765G | Drag to dismiss | 4.10 | 6.42 | 35.65 | 7.03 | 12.89 | 17.55 | 22 / 32 of 1073 |
@@ -488,14 +497,17 @@ warm-up open/close cycles and after 100 cycles in total (same build and date).
 | --- | --- | --- | --- | --- | --- |
 | iPhone 12 | 12-megapixel image | 100 | 10.6 | 10.6 | 0.0 |
 | iPhone 12 | Product card (example app) | 100 | 11.1 | 11.2 | +0.1 |
+| iPad (9th gen) | 12-megapixel image | 100 | 10.6 | 10.6 | 0.0 |
+| iPad (9th gen) | Product card (example app) | 100 | 11.1 | 11.2 | +0.1 |
 | Android, Snapdragon 765G | 12-megapixel image | 100 | 11.3 | 11.3 | 0.0 |
 | Android, Snapdragon 765G | Product card (example app) | 100 | 11.7 | 11.7 | +0.1 |
 
 Every package test also runs with Flutter's leak tracker, which fails a test
 when a controller, notifier or other disposable object is not disposed.
 
-Background blur is the most expensive option on mid-range Android: avoid it,
-or keep the blur radius small, on low-end hardware. When 0.4.0 made the blur
+Background blur is the most expensive option on mid-range Android, and on the
+iPad (9th generation) the spring card with blur had 34 of 556 frames over the
+raster budget: avoid it, or keep the blur radius small, on low-end hardware. When 0.4.0 made the blur
 fade in at a constant radius, the plain-content blur scenario on the
 Snapdragon 765G phone went from 12.51 to 7.57 ms raster p90 and from 23 to 3
 frames over budget (Flutter 3.47.9); the iPhone 12 was unchanged.

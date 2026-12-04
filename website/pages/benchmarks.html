@@ -1,6 +1,6 @@
 ---
 title: Expandable Animation Benchmarks — Flutter Frame Times on Real Devices
-description: Measured profile-mode frame build and raster times for expandable_animation transitions on iPhone 12, a Snapdragon 765G Android phone and an M1 Pro Mac.
+description: Measured profile-mode frame build and raster times for expandable_animation transitions on iPhone 12, iPad (9th gen), a Snapdragon 765G Android phone and an M1 Pro Mac.
 path: benchmarks/
 heading: Benchmarks
 section: benchmarks
@@ -60,6 +60,22 @@ schema: article
     </tbody>
   </table>
 
+  <h3>iPad (9th generation, A13, iPadOS 27.2)</h3>
+  <table>
+    <thead><tr><th>Scenario</th><th>Build avg</th><th>Build p95</th><th>Build p99</th><th>Raster avg</th><th>Raster p95</th><th>Raster p99</th><th>Over budget (build / raster)</th></tr></thead>
+    <tbody>
+      <tr><td>Card to fullscreen with slot</td><td>1.25</td><td>3.18</td><td>8.99</td><td>3.03</td><td>9.60</td><td>15.96</td><td>0 / 4 of 451</td></tr>
+      <tr><td>Spring card with blur (sigma 6)</td><td>0.73</td><td>1.78</td><td>6.67</td><td>4.79</td><td>16.75</td><td>20.75</td><td>0 / 34 of 556</td></tr>
+      <tr><td>Drag to dismiss</td><td>1.64</td><td>2.05</td><td>14.30</td><td>2.27</td><td>3.72</td><td>5.93</td><td>8 / 0 of 1105</td></tr>
+      <tr><td>Plain content (package only)</td><td>1.50</td><td>4.54</td><td>10.19</td><td>1.68</td><td>2.48</td><td>4.01</td><td>1 / 0 of 448</td></tr>
+      <tr><td>Plain content with blur (sigma 6)</td><td>1.44</td><td>2.10</td><td>10.03</td><td>2.25</td><td>3.08</td><td>3.58</td><td>0 / 0 of 560</td></tr>
+      <tr><td>12-megapixel image</td><td>1.02</td><td>1.24</td><td>2.06</td><td>0.92</td><td>1.27</td><td>1.43</td><td>0 / 0 of 448</td></tr>
+      <tr><td>500-row list</td><td>1.59</td><td>2.56</td><td>15.86</td><td>2.14</td><td>5.27</td><td>7.13</td><td>3 / 0 of 447</td></tr>
+      <tr><td>12 shared element slots</td><td>1.90</td><td>3.59</td><td>4.23</td><td>1.12</td><td>1.48</td><td>1.63</td><td>0 / 0 of 448</td></tr>
+      <tr><td>Long article (40 paragraphs)</td><td>1.24</td><td>2.16</td><td>13.97</td><td>3.48</td><td>7.05</td><td>12.29</td><td>1 / 3 of 448</td></tr>
+    </tbody>
+  </table>
+
   <h3>Android phone (vivo I2011, Snapdragon 765G, Android 13)</h3>
   <table>
     <thead><tr><th>Scenario</th><th>Build avg</th><th>Build p95</th><th>Build p99</th><th>Raster avg</th><th>Raster p95</th><th>Raster p99</th><th>Over budget (build / raster)</th></tr></thead>
@@ -98,6 +114,8 @@ schema: article
     <tbody>
       <tr><td>iPhone 12</td><td>12-megapixel image</td><td>100</td><td>10.6</td><td>10.6</td><td>0.0</td></tr>
       <tr><td>iPhone 12</td><td>Product card (example app)</td><td>100</td><td>11.1</td><td>11.2</td><td>+0.1</td></tr>
+      <tr><td>iPad (9th gen)</td><td>12-megapixel image</td><td>100</td><td>10.6</td><td>10.6</td><td>0.0</td></tr>
+      <tr><td>iPad (9th gen)</td><td>Product card (example app)</td><td>100</td><td>11.1</td><td>11.2</td><td>+0.1</td></tr>
       <tr><td>Android, Snapdragon 765G</td><td>12-megapixel image</td><td>100</td><td>11.3</td><td>11.3</td><td>0.0</td></tr>
       <tr><td>Android, Snapdragon 765G</td><td>Product card (example app)</td><td>100</td><td>11.7</td><td>11.7</td><td>+0.1</td></tr>
     </tbody>
@@ -108,9 +126,9 @@ schema: article
   <h2 id="takeaways">What the numbers say</h2>
   <ul>
     <li><strong>The package itself is cheap.</strong> With plain content, raster time averages 1.6 ms on the
-      iPhone and 5.3 ms on the mid-range Android phone.</li>
+      iPhone, 1.7 ms on the iPad and 5.3 ms on the mid-range Android phone.</li>
     <li><strong>A large image is not a problem.</strong> The 12-megapixel image is drawn as one texture that is
-      scaled while the surface morphs: no frame went over budget on either phone.</li>
+      scaled while the surface morphs: no frame went over budget on any of the three devices.</li>
     <li><strong>Text and long lists cost build time.</strong> On the Android phone, the 500-row list had a build
       p99 of 38 ms and 18 frames over budget, and the long article 8. Keep expanded content lazy (a
       <code>ListView.builder</code>) and light at the top.</li>
@@ -118,9 +136,10 @@ schema: article
       average build time (1.8 ms on the iPhone, 5.0 ms on Android) and low raster times.</li>
     <li><strong>Background blur is the expensive option.</strong> On the mid-range Android phone, blur over the
       example's artwork pushed 219 of 508 frames over budget. Leave <code>backgroundBlur</code> at 0 (the
-      default) or keep it small for low-end hardware.</li>
+      default) or keep it small for low-end hardware. On the iPad (9th generation) the same scenario had 34 of
+      556 frames over the raster budget, against 7 of 555 on the iPhone 12.</li>
     <li><strong>No memory growth.</strong> After 100 open/close cycles the heap was within 0.1 MiB of the
-      warm-up reading on both phones.</li>
+      warm-up reading on all three devices.</li>
   </ul>
 
   <h2 id="run">Run it yourself</h2>
