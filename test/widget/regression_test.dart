@@ -19,6 +19,9 @@
 // |          | made the surface jump                                 | continuity"                                |
 // | 0.5.0    | a shared element slot removed and re-added during a   | interruption_stress_test.dart: "a slot     |
 // |          | flight asserted while painting                        | removed mid-flight ..."                    |
+// | 0.6.0    | ExpandableAnimationZoomable leaked a CurvedAnimation  | zoom_and_velocity_test.dart: "zooms back   |
+// |          | per zoom animation                                    | out while the view collapses" (leak        |
+// |          |                                                       | tracker, test/flutter_test_config.dart)    |
 //
 // ignore_for_file: unawaited_futures
 

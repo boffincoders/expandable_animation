@@ -38,4 +38,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  # Pinned by flutter_test; dev only, so the package keeps no runtime
+  # dependencies. Enabled for every test in test/flutter_test_config.dart.
+  leak_tracker_flutter_testing: any
+  flutter_lints: ^6.0.0

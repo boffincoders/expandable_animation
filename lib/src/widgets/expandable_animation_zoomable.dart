@@ -94,6 +94,10 @@ class _ExpandableAnimationZoomableState
     with SingleTickerProviderStateMixin {
   TransformationController? _ownedController;
   late final AnimationController _zoomAnimation;
+
+  /// The eased zoom animation, created once: a CurvedAnimation listens to its
+  /// parent, so one per zoom would leak listeners until disposed.
+  late final CurvedAnimation _zoomCurve;
   Animation<Matrix4>? _zoomTween;
   Animation<double>? _routeAnimation;
   ExpandableDismissDragScope? _forwardingTo;
@@ -125,6 +129,10 @@ class _ExpandableAnimationZoomableState
       vsync: this,
       duration: _kDoubleTapZoomDuration,
     )..addListener(_applyZoomAnimation);
+    _zoomCurve = CurvedAnimation(
+      parent: _zoomAnimation,
+      curve: Curves.easeOutCubic,
+    );
     _controller.addListener(_handleTransform);
     _lastScale = _scale;
   }
@@ -172,6 +180,7 @@ class _ExpandableAnimationZoomableState
     _routeAnimation?.removeStatusListener(_handleRouteStatus);
     _controller.removeListener(_handleTransform);
     _ownedController?.dispose();
+    _zoomCurve.dispose();
     _zoomAnimation.dispose();
     super.dispose();
   }
@@ -282,10 +291,8 @@ class _ExpandableAnimationZoomableState
       _controller.value = target;
       return;
     }
-    _zoomTween =
-        Matrix4Tween(begin: _controller.value.clone(), end: target).animate(
-      CurvedAnimation(parent: _zoomAnimation, curve: Curves.easeOutCubic),
-    );
+    _zoomTween = Matrix4Tween(begin: _controller.value.clone(), end: target)
+        .animate(_zoomCurve);
     _zoomAnimation.forward(from: 0);
   }
 
