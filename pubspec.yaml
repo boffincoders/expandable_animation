@@ -41,4 +41,5 @@ dev_dependencies:
   # Pinned by flutter_test; dev only, so the package keeps no runtime
   # dependencies. Enabled for every test in test/flutter_test_config.dart.
   leak_tracker_flutter_testing: any
-  flutter_lints: ^6.0.0
+  # ^5: flutter_lints 6 needs Dart 3.8; the minimum supported SDK is 3.6.
+  flutter_lints: ^5.0.0
