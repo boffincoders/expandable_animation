@@ -25,7 +25,8 @@ dev_dependencies:
     sdk: flutter
   # Pinned by integration_test; used by the benchmark to read the heap.
   vm_service: any
-  flutter_lints: ^6.0.0
+  # ^5: flutter_lints 6 needs Dart 3.8; the minimum supported SDK is 3.6.
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
