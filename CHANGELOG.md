@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.0
 
 - Fixed: `ExpandableAnimationZoomable` created a new `CurvedAnimation` for
   every zoom animation (double tap, zoom out on collapse) and never disposed
