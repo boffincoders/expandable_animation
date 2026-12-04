@@ -14,15 +14,14 @@ schema: article
 
   <h2 id="setup">How these were measured</h2>
   <ul>
-    <li><strong>Package:</strong> expandable_animation main branch after 0.3.0 (with the constant-radius blur), the example app.</li>
-    <li><strong>Flutter:</strong> 3.47.9 (stable), profile mode, measured on 2026-12-01.</li>
+    <li><strong>Package:</strong> expandable_animation after 0.5.0, the example app.</li>
+    <li><strong>Flutter:</strong> 3.50.1 (stable), profile mode, measured on 2026-12-04.</li>
     <li><strong>Method:</strong> <code>IntegrationTestWidgetsFlutterBinding.watchPerformance</code> with fully
       live frames, 8 open/close cycles per scenario
-      (<a href="https://github.com/boffincoders/expandable_animation/blob/main/example/benchmark/perf_test.dart" rel="noopener">example/benchmark/perf_test.dart</a>).</li>
+      (<a href="https://github.com/boffincoders/expandable_animation/blob/main/example/benchmark/perf_test.dart" rel="noopener">example/benchmark/perf_test.dart</a>).
+      Percentiles are computed from every frame's time with the same rule as Flutter's own summary.</li>
     <li><strong>Budget:</strong> "over budget" counts frames slower than 16.7 ms (60 Hz). On 90 and 120 Hz
       displays the per-frame budget is tighter.</li>
-    <li>The first three scenarios include the example's own content (generated gradient artwork). The two
-      "plain content" scenarios use solid colors and text, so they show the cost of the package itself.</li>
   </ul>
 
   <h2 id="scenarios">Scenarios</h2>
@@ -32,8 +31,12 @@ schema: article
       <tr><td>Card to fullscreen with slot</td><td>A product card expands to a fullscreen page while its image flies as a shared element, then collapses.</td></tr>
       <tr><td>Spring card with blur</td><td>An editorial card springs open with background blur (sigma 6) and 30% scrim, then collapses.</td></tr>
       <tr><td>Drag to dismiss</td><td>The music player expands, is dragged down by the finger and dismissed, with velocity-matched collapse.</td></tr>
-      <tr><td>Plain content</td><td>A card of solid color and text expands to a fullscreen list of text rows, then collapses. No artwork.</td></tr>
+      <tr><td>Plain content</td><td>A card of solid color and text expands to a fullscreen list of text rows, then collapses. No artwork: the cost of the package itself.</td></tr>
       <tr><td>Plain content with blur</td><td>The same, with a spring and background blur (sigma 6).</td></tr>
+      <tr><td>12-megapixel image</td><td>A 4000&times;3000 image (generated at startup, the size of a decoded phone photo) fills the card and the fullscreen view.</td></tr>
+      <tr><td>500-row list</td><td>The expanded view is a lazily built list of 500 rows with avatars and two lines of text.</td></tr>
+      <tr><td>12 shared element slots</td><td>A card with 12 tiles that all fly as shared elements into a grid.</td></tr>
+      <tr><td>Long article</td><td>The expanded view is a heading and 40 paragraphs of wrapped text in two styles.</td></tr>
     </tbody>
   </table>
 
@@ -43,29 +46,39 @@ schema: article
 
   <h3>iPhone 12 (A14, iOS 27.2)</h3>
   <table>
-    <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
+    <thead><tr><th>Scenario</th><th>Build avg</th><th>Build p95</th><th>Build p99</th><th>Raster avg</th><th>Raster p95</th><th>Raster p99</th><th>Over budget (build / raster)</th></tr></thead>
     <tbody>
-      <tr><td>Card to fullscreen with slot</td><td>455</td><td>1.16</td><td>6.84</td><td>2.45</td><td>4.13</td><td>0 / 5</td></tr>
-      <tr><td>Spring card with blur</td><td>555</td><td>0.79</td><td>5.56</td><td>3.36</td><td>7.72</td><td>0 / 19</td></tr>
-      <tr><td>Drag to dismiss</td><td>1096</td><td>1.51</td><td>14.05</td><td>2.00</td><td>2.77</td><td>6 / 0</td></tr>
-      <tr><td>Plain content (package only)</td><td>448</td><td>1.28</td><td>8.35</td><td>1.42</td><td>1.77</td><td>0 / 0</td></tr>
-      <tr><td>Plain content with blur</td><td>560</td><td>1.22</td><td>8.22</td><td>1.93</td><td>2.47</td><td>0 / 0</td></tr>
+      <tr><td>Card to fullscreen with slot</td><td>1.14</td><td>2.61</td><td>9.78</td><td>2.64</td><td>6.90</td><td>13.06</td><td>0 / 3 of 445</td></tr>
+      <tr><td>Spring card with blur (sigma 6)</td><td>0.84</td><td>1.68</td><td>5.54</td><td>3.14</td><td>9.86</td><td>17.92</td><td>0 / 7 of 555</td></tr>
+      <tr><td>Drag to dismiss</td><td>1.54</td><td>2.10</td><td>14.20</td><td>2.20</td><td>4.03</td><td>6.09</td><td>5 / 0 of 1103</td></tr>
+      <tr><td>Plain content (package only)</td><td>1.26</td><td>3.26</td><td>8.68</td><td>1.62</td><td>3.09</td><td>5.03</td><td>0 / 0 of 445</td></tr>
+      <tr><td>Plain content with blur (sigma 6)</td><td>1.25</td><td>1.88</td><td>9.31</td><td>2.14</td><td>3.00</td><td>4.13</td><td>0 / 0 of 560</td></tr>
+      <tr><td>12-megapixel image</td><td>0.77</td><td>1.09</td><td>1.75</td><td>0.72</td><td>1.21</td><td>1.32</td><td>0 / 0 of 449</td></tr>
+      <tr><td>500-row list</td><td>1.34</td><td>3.89</td><td>13.59</td><td>1.77</td><td>5.22</td><td>6.44</td><td>1 / 0 of 448</td></tr>
+      <tr><td>12 shared element slots</td><td>1.83</td><td>3.08</td><td>5.14</td><td>1.06</td><td>1.47</td><td>1.57</td><td>0 / 0 of 444</td></tr>
+      <tr><td>Long article (40 paragraphs)</td><td>0.91</td><td>1.47</td><td>7.76</td><td>2.38</td><td>6.74</td><td>11.54</td><td>0 / 3 of 449</td></tr>
     </tbody>
   </table>
 
   <h3>Android phone (vivo I2011, Snapdragon 765G, Android 13)</h3>
   <table>
-    <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
+    <thead><tr><th>Scenario</th><th>Build avg</th><th>Build p95</th><th>Build p99</th><th>Raster avg</th><th>Raster p95</th><th>Raster p99</th><th>Over budget (build / raster)</th></tr></thead>
     <tbody>
-      <tr><td>Card to fullscreen with slot</td><td>419</td><td>2.64</td><td>12.60</td><td>8.74</td><td>14.27</td><td>3 / 36</td></tr>
-      <tr><td>Spring card with blur</td><td>482</td><td>2.33</td><td>15.36</td><td>14.13</td><td>23.97</td><td>4 / 190</td></tr>
-      <tr><td>Drag to dismiss</td><td>1053</td><td>4.31</td><td>33.30</td><td>7.25</td><td>9.34</td><td>23 / 6</td></tr>
-      <tr><td>Plain content (package only)</td><td>415</td><td>3.54</td><td>28.07</td><td>4.65</td><td>6.00</td><td>11 / 1</td></tr>
-      <tr><td>Plain content with blur</td><td>519</td><td>3.23</td><td>21.89</td><td>5.99</td><td>7.57</td><td>14 / 3</td></tr>
+      <tr><td>Card to fullscreen with slot</td><td>3.04</td><td>7.25</td><td>17.12</td><td>9.74</td><td>24.73</td><td>31.39</td><td>6 / 56 of 422</td></tr>
+      <tr><td>Spring card with blur (sigma 6)</td><td>2.07</td><td>4.89</td><td>15.56</td><td>13.90</td><td>26.79</td><td>38.71</td><td>4 / 219 of 508</td></tr>
+      <tr><td>Drag to dismiss</td><td>4.10</td><td>6.42</td><td>35.65</td><td>7.03</td><td>12.89</td><td>17.55</td><td>22 / 32 of 1073</td></tr>
+      <tr><td>Plain content (package only)</td><td>3.68</td><td>9.08</td><td>28.13</td><td>5.25</td><td>13.91</td><td>17.56</td><td>14 / 17 of 429</td></tr>
+      <tr><td>Plain content with blur (sigma 6)</td><td>3.44</td><td>5.57</td><td>30.15</td><td>6.46</td><td>14.18</td><td>17.11</td><td>15 / 20 of 533</td></tr>
+      <tr><td>12-megapixel image</td><td>2.52</td><td>4.24</td><td>6.01</td><td>3.01</td><td>4.43</td><td>5.90</td><td>0 / 0 of 446</td></tr>
+      <tr><td>500-row list</td><td>3.77</td><td>9.53</td><td>38.48</td><td>5.26</td><td>11.26</td><td>14.77</td><td>18 / 2 of 419</td></tr>
+      <tr><td>12 shared element slots</td><td>4.99</td><td>8.06</td><td>15.32</td><td>3.48</td><td>5.08</td><td>6.38</td><td>3 / 0 of 437</td></tr>
+      <tr><td>Long article (40 paragraphs)</td><td>2.77</td><td>4.44</td><td>24.18</td><td>6.34</td><td>15.54</td><td>27.34</td><td>8 / 18 of 434</td></tr>
     </tbody>
   </table>
 
-  <h3>MacBook Pro (M1 Pro, macOS desktop)</h3>
+  <h3>MacBook Pro (M1 Pro, macOS desktop), earlier run</h3>
+  <p>Measured with Flutter 3.47.9 on 2026-12-01, before the content scenarios existed, so the columns
+  differ: raster p90 instead of p95 and p99. Not yet re-measured.</p>
   <table>
     <thead><tr><th>Scenario</th><th>Frames</th><th>Build avg</th><th>Build p99</th><th>Raster avg</th><th>Raster p90</th><th>Over budget (build / raster)</th></tr></thead>
     <tbody>
@@ -77,21 +90,37 @@ schema: article
     </tbody>
   </table>
 
+  <h2 id="memory">Memory</h2>
+  <p>Dart heap plus external memory after a forced garbage collection, read through the VM service: once after
+  10 warm-up open/close cycles and again after 100 cycles in total. Same build and date as above.</p>
+  <table>
+    <thead><tr><th>Device</th><th>Scenario</th><th>Cycles</th><th>After warm-up (MiB)</th><th>After 100 cycles (MiB)</th><th>Growth (MiB)</th></tr></thead>
+    <tbody>
+      <tr><td>iPhone 12</td><td>12-megapixel image</td><td>100</td><td>10.6</td><td>10.6</td><td>0.0</td></tr>
+      <tr><td>iPhone 12</td><td>Product card (example app)</td><td>100</td><td>11.1</td><td>11.2</td><td>+0.1</td></tr>
+      <tr><td>Android, Snapdragon 765G</td><td>12-megapixel image</td><td>100</td><td>11.3</td><td>11.3</td><td>0.0</td></tr>
+      <tr><td>Android, Snapdragon 765G</td><td>Product card (example app)</td><td>100</td><td>11.7</td><td>11.7</td><td>+0.1</td></tr>
+    </tbody>
+  </table>
+  <p>Every package test also runs with Flutter's leak tracker, which fails a test when a controller, notifier
+  or other disposable object is not disposed.</p>
+
   <h2 id="takeaways">What the numbers say</h2>
   <ul>
-    <li><strong>The package itself is cheap.</strong> With plain content, raster time averages 1.3 to 1.4 ms on
-      the iPhone and the Mac and 4.7 ms on the mid-range Android phone, with at most one frame over budget.</li>
-    <li><strong>Heavy content costs raster time.</strong> Most raster time in the other scenarios comes from the
-      example's gradient artwork, which is drawn in both layers during the cross-fade; simpler content renders
-      faster.</li>
+    <li><strong>The package itself is cheap.</strong> With plain content, raster time averages 1.6 ms on the
+      iPhone and 5.3 ms on the mid-range Android phone.</li>
+    <li><strong>A large image is not a problem.</strong> The 12-megapixel image is drawn as one texture that is
+      scaled while the surface morphs: no frame went over budget on either phone.</li>
+    <li><strong>Text and long lists cost build time.</strong> On the Android phone, the 500-row list had a build
+      p99 of 38 ms and 18 frames over budget, and the long article 8. Keep expanded content lazy (a
+      <code>ListView.builder</code>) and light at the top.</li>
+    <li><strong>Shared element slots cost build time, not raster.</strong> Twelve flying slots had the highest
+      average build time (1.8 ms on the iPhone, 5.0 ms on Android) and low raster times.</li>
     <li><strong>Background blur is the expensive option.</strong> On the mid-range Android phone, blur over the
-      artwork still pushed 190 of 482 frames over budget. Leave <code>backgroundBlur</code> at 0 (the default)
-      or keep it small for low-end hardware.</li>
-    <li><strong>Blur got cheaper.</strong> The blur now keeps a constant radius and fades in with opacity
-      instead of animating its radius. On the Android phone this cut the plain-content blur scenario from
-      12.51 to 7.57 ms raster p90 and from 23 to 3 frames over budget. The iPhone 12 was unchanged.</li>
-    <li><strong>Build time stays low on average</strong> (under 4.5 ms everywhere). Build p99 shows a few
-      isolated long frames per run, which count toward the build over-budget column.</li>
+      example's artwork pushed 219 of 508 frames over budget. Leave <code>backgroundBlur</code> at 0 (the
+      default) or keep it small for low-end hardware.</li>
+    <li><strong>No memory growth.</strong> After 100 open/close cycles the heap was within 0.1 MiB of the
+      warm-up reading on both phones.</li>
   </ul>
 
   <h2 id="run">Run it yourself</h2>

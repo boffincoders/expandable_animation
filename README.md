@@ -382,6 +382,7 @@ The [example app](example/) and the
 - [Fullscreen image transition](https://boffincoders.github.io/expandable_animation/examples/fullscreen-image/)
 - [App Store-style cards](https://boffincoders.github.io/expandable_animation/examples/app-store-card-animation/)
 - [iOS-style animations](https://boffincoders.github.io/expandable_animation/examples/ios-style-animations/)
+- [go_router and ShellRoute](https://boffincoders.github.io/expandable_animation/examples/go-router/)
 - Expandable profile card, dashboard widget and notifications
 - A [transitions playground](https://boffincoders.github.io/expandable_animation/playground/)
   that generates code for the options you pick
@@ -449,36 +450,59 @@ platform channels other than optional haptic feedback.
 
 ### Measured frame times
 
-Profile mode, Flutter 3.47.9, the example app, 8 open/close cycles per
-scenario (`example/benchmark/perf_test.dart`), measured on 2026-12-01.
-Times are averages in milliseconds per frame; "over budget" counts frames
-slower than 16.7 ms. The first three scenarios include the example's own
-content (generated gradient artwork); the "plain content" scenarios use solid
-colors and text, so they show the cost of the package itself.
+Profile mode, Flutter 3.50.1, 8 open/close cycles per scenario
+(`example/benchmark/perf_test.dart`), measured on 2026-12-04. Times are in
+milliseconds per frame: average, 95th and 99th percentile. "Over budget"
+counts frames slower than 16.7 ms. The first three scenarios use the example
+app's own content (generated gradient artwork); "plain content" uses solid
+colors and text, showing the cost of the package itself; the last four put
+heavier content in the same plain card.
 
-| Device | Scenario | Build avg | Raster avg | Raster p90 | Over budget (build / raster) |
+| Device | Scenario | Build avg | Build p95 | Build p99 | Raster avg | Raster p95 | Raster p99 | Over budget (build / raster) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iPhone 12 | Card to fullscreen with slot | 1.14 | 2.61 | 9.78 | 2.64 | 6.90 | 13.06 | 0 / 3 of 445 |
+| iPhone 12 | Spring card with blur (sigma 6) | 0.84 | 1.68 | 5.54 | 3.14 | 9.86 | 17.92 | 0 / 7 of 555 |
+| iPhone 12 | Drag to dismiss | 1.54 | 2.10 | 14.20 | 2.20 | 4.03 | 6.09 | 5 / 0 of 1103 |
+| iPhone 12 | Plain content (package only) | 1.26 | 3.26 | 8.68 | 1.62 | 3.09 | 5.03 | 0 / 0 of 445 |
+| iPhone 12 | Plain content with blur (sigma 6) | 1.25 | 1.88 | 9.31 | 2.14 | 3.00 | 4.13 | 0 / 0 of 560 |
+| iPhone 12 | 12-megapixel image | 0.77 | 1.09 | 1.75 | 0.72 | 1.21 | 1.32 | 0 / 0 of 449 |
+| iPhone 12 | 500-row list | 1.34 | 3.89 | 13.59 | 1.77 | 5.22 | 6.44 | 1 / 0 of 448 |
+| iPhone 12 | 12 shared element slots | 1.83 | 3.08 | 5.14 | 1.06 | 1.47 | 1.57 | 0 / 0 of 444 |
+| iPhone 12 | Long article (40 paragraphs) | 0.91 | 1.47 | 7.76 | 2.38 | 6.74 | 11.54 | 0 / 3 of 449 |
+| Android, Snapdragon 765G | Card to fullscreen with slot | 3.04 | 7.25 | 17.12 | 9.74 | 24.73 | 31.39 | 6 / 56 of 422 |
+| Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.07 | 4.89 | 15.56 | 13.90 | 26.79 | 38.71 | 4 / 219 of 508 |
+| Android, Snapdragon 765G | Drag to dismiss | 4.10 | 6.42 | 35.65 | 7.03 | 12.89 | 17.55 | 22 / 32 of 1073 |
+| Android, Snapdragon 765G | Plain content (package only) | 3.68 | 9.08 | 28.13 | 5.25 | 13.91 | 17.56 | 14 / 17 of 429 |
+| Android, Snapdragon 765G | Plain content with blur (sigma 6) | 3.44 | 5.57 | 30.15 | 6.46 | 14.18 | 17.11 | 15 / 20 of 533 |
+| Android, Snapdragon 765G | 12-megapixel image | 2.52 | 4.24 | 6.01 | 3.01 | 4.43 | 5.90 | 0 / 0 of 446 |
+| Android, Snapdragon 765G | 500-row list | 3.77 | 9.53 | 38.48 | 5.26 | 11.26 | 14.77 | 18 / 2 of 419 |
+| Android, Snapdragon 765G | 12 shared element slots | 4.99 | 8.06 | 15.32 | 3.48 | 5.08 | 6.38 | 3 / 0 of 437 |
+| Android, Snapdragon 765G | Long article (40 paragraphs) | 2.77 | 4.44 | 24.18 | 6.34 | 15.54 | 27.34 | 8 / 18 of 434 |
+
+### Memory
+
+Dart heap plus external memory after a forced garbage collection, after 10
+warm-up open/close cycles and after 100 cycles in total (same build and date).
+
+| Device | Scenario | Cycles | After warm-up (MiB) | After 100 cycles (MiB) | Growth (MiB) |
 | --- | --- | --- | --- | --- | --- |
-| iPhone 12 | Card to fullscreen with slot | 1.16 | 2.45 | 4.13 | 0 / 5 of 455 |
-| iPhone 12 | Spring card with blur (sigma 6) | 0.79 | 3.36 | 7.72 | 0 / 19 of 555 |
-| iPhone 12 | Drag to dismiss | 1.51 | 2.00 | 2.77 | 6 / 0 of 1096 |
-| iPhone 12 | Plain content (package only) | 1.28 | 1.42 | 1.77 | 0 / 0 of 448 |
-| iPhone 12 | Plain content with blur (sigma 6) | 1.22 | 1.93 | 2.47 | 0 / 0 of 560 |
-| Android, Snapdragon 765G | Card to fullscreen with slot | 2.64 | 8.74 | 14.27 | 3 / 36 of 419 |
-| Android, Snapdragon 765G | Spring card with blur (sigma 6) | 2.33 | 14.13 | 23.97 | 4 / 190 of 482 |
-| Android, Snapdragon 765G | Drag to dismiss | 4.31 | 7.25 | 9.34 | 23 / 6 of 1053 |
-| Android, Snapdragon 765G | Plain content (package only) | 3.54 | 4.65 | 6.00 | 11 / 1 of 415 |
-| Android, Snapdragon 765G | Plain content with blur (sigma 6) | 3.23 | 5.99 | 7.57 | 14 / 3 of 519 |
-| MacBook Pro, M1 Pro | Card to fullscreen with slot | 0.36 | 7.88 | 11.64 | 0 / 19 of 710 |
-| MacBook Pro, M1 Pro | Spring card with blur (sigma 6) | 0.29 | 4.84 | 8.77 | 0 / 6 of 1004 |
-| MacBook Pro, M1 Pro | Drag to dismiss | 0.32 | 4.74 | 5.28 | 0 / 0 of 1925 |
-| MacBook Pro, M1 Pro | Plain content (package only) | 0.80 | 1.34 | 1.94 | 0 / 0 of 829 |
-| MacBook Pro, M1 Pro | Plain content with blur (sigma 6) | 0.80 | 1.67 | 2.33 | 0 / 0 of 1041 |
+| iPhone 12 | 12-megapixel image | 100 | 10.6 | 10.6 | 0.0 |
+| iPhone 12 | Product card (example app) | 100 | 11.1 | 11.2 | +0.1 |
+| Android, Snapdragon 765G | 12-megapixel image | 100 | 11.3 | 11.3 | 0.0 |
+| Android, Snapdragon 765G | Product card (example app) | 100 | 11.7 | 11.7 | +0.1 |
+
+Every package test also runs with Flutter's leak tracker, which fails a test
+when a controller, notifier or other disposable object is not disposed.
 
 Background blur is the most expensive option on mid-range Android: avoid it,
-or keep the blur radius small, on low-end hardware. Since the blur fades in
-at a constant radius, the plain-content blur scenario on the
+or keep the blur radius small, on low-end hardware. When 0.4.0 made the blur
+fade in at a constant radius, the plain-content blur scenario on the
 Snapdragon 765G phone went from 12.51 to 7.57 ms raster p90 and from 23 to 3
-frames over budget; the iPhone 12 was unchanged.
+frames over budget (Flutter 3.47.9); the iPhone 12 was unchanged.
+
+Large images are cheap to animate (drawn as one scaled texture); long lists
+and long text cost build time on mid-range Android, so keep expanded content
+lazy, for example with `ListView.builder`.
 
 ## Comparison with related Flutter animation approaches
 
@@ -508,6 +532,13 @@ gesture-driven expansion with one wrapper.
   cancelled one leaves it open. The view does not follow the finger during
   the gesture (no predictive preview); a `PopScope` inside it can still veto
   the pop.
+- **go_router**: works with `StatefulShellRoute` tabs, over the shell
+  (default) or inside a branch with `useRootNavigator: false`; system back
+  collapses the view first. The expanded view has no URL: it is a route
+  without a page, so `context.go()` from inside it does not close it while
+  the page under it stays (such as a shell). Collapse first, then navigate.
+  See `example/lib/go_router_example.dart` and the
+  [go_router guide](https://boffincoders.github.io/expandable_animation/examples/go-router/).
 
 ## Known limitations
 

@@ -3,6 +3,22 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Fixed: `ExpandableAnimationZoomable` created a new `CurvedAnimation` for
+  every zoom animation (double tap, zoom out on collapse) and never disposed
+  it, leaking a listener on its animation controller each time. Found by the
+  leak tracker, which now runs with every test.
+- Example: a go_router app (`example/lib/go_router_example.dart`) with
+  `StatefulShellRoute` tabs, expanding over the shell and inside a branch,
+  with integration tests. New guide: go_router and ShellRoute.
+- Tests: device rotation while collapsed, expanding, expanded, collapsing,
+  dragging and with the keyboard open, in every mode (integration tests on
+  devices); Flutter's leak tracker for every package test.
+- Benchmarks: p50, p95 and p99 build and raster times; new scenarios with a
+  12-megapixel image, a 500-row list, 12 shared element slots and a long
+  article; heap growth over 100 open and close cycles.
+
 ## 0.5.0
 
 - Fixed: releasing a dismiss drag made `ExpandableAnimationController.progress`
