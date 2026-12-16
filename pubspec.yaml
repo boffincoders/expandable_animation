@@ -3,7 +3,7 @@ description: >-
   Flutter card-to-fullscreen animations, container
   morphing and shared element transitions with spring
   physics, drag-to-dismiss, dialogs and bottom sheets.
-version: 0.6.1
+version: 0.6.2
 homepage: https://boffincoders.github.io/expandable_animation/
 repository: https://github.com/boffincoders/expandable_animation
 issue_tracker: https://github.com/boffincoders/expandable_animation/issues

@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.2
 
 - README: banner and more badges, recipes for common transitions, an FAQ and
   a comparison that includes a custom route. Installation and quick start
