@@ -79,4 +79,11 @@ schema: article
 );</code></pre>
   <p>See also <a href="{{ROOT}}documentation/">the documentation</a> on nested navigators and Android
   predictive back, and the <a href="{{ROOT}}examples/card-to-fullscreen/">card to fullscreen</a> guide.</p>
+
+  <h2 id="using-this-guide">Using this guide</h2>
+  <ul>
+    <li><strong>Package:</strong> <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a> {{VERSION}}, plus <a href="https://pub.dev/packages/go_router" rel="noopener">go_router</a>.</li>
+    <li><strong>Prerequisites:</strong> a <code>GoRouter</code> with a navigator. Tab bars use <code>StatefulShellRoute</code>.</li>
+    <li><strong>Limitations:</strong> the expanded view has no URL. <code>context.go()</code> from inside it leaves the view on top while the page underneath stays. Collapse first, then navigate. <a href="{{ROOT}}documentation/#limitations">All limitations</a>.</li>
+  </ul>
 </article>

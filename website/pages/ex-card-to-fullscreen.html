@@ -61,4 +61,11 @@ schema: article
   <h2>Try it</h2>
   <p>Open the <a href="{{ROOT}}demo/#/product-card">product card demo</a>, or read about
   <a href="{{ROOT}}examples/container-transform/">how the container transform works</a>.</p>
+
+  <h2 id="using-this-guide">Using this guide</h2>
+  <ul>
+    <li><strong>Package:</strong> <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a> {{VERSION}}. Flutter 3.27 and Dart 3.6 or later.</li>
+    <li><strong>Prerequisites:</strong> the card widget and the page it should become.</li>
+    <li><strong>Limitations:</strong> widgets that need a <code>Material</code>, such as <code>ListTile</code>, go inside a <code>Scaffold</code> or <code>Material</code> in <code>expandedBuilder</code>. The surface measures the card again when it collapses. <a href="{{ROOT}}documentation/#limitations">All limitations</a>.</li>
+  </ul>
 </article>

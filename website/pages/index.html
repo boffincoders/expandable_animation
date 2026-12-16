@@ -1,10 +1,10 @@
 ---
-title: Expandable Animation — Flutter Widget to Fullscreen Animations
-description: Flutter package for widget-to-fullscreen transitions, expandable card animations and container morphing with spring physics and drag-to-dismiss.
+title: Expandable Animation — Flutter Card to Fullscreen Transitions
+description: Morph a Flutter card into a fullscreen page, dialog or sheet with container transforms, shared elements, springs and drag-to-dismiss.
 path:
-heading: Expand any widget. Animate every transition.
-heading_accent: Animate every transition.
-eyebrow: Open source · MIT · Flutter
+heading: Flutter card-to-fullscreen animations
+heading_accent: card-to-fullscreen
+eyebrow: Expand any widget. Animate every transition.
 section: home
 schema: software
 layout: landing
@@ -29,11 +29,11 @@ layout: landing
     <figure><img src="{{ROOT}}assets/media/app-store-card-animation.gif" alt="Flutter App Store-style card animation" width="320" height="693" loading="lazy"><figcaption>App Store-style card</figcaption></figure>
   </div>
 
-  <p><strong>Expandable Animation</strong> (<code>expandable_animation</code>) is a Flutter package for
-  smooth <strong>widget-to-fullscreen transitions</strong>, <strong>expandable card animations</strong> and
-  interactive <strong>container morphing</strong>. Wrap any widget, return the expanded view from a
-  builder, and the package morphs its position, size, corner radius and color into a fullscreen page,
-  a centered dialog or a bottom sheet — then back again.</p>
+  <p>A card that should become the page usually means a custom route, measured bounds and a dismiss
+  gesture. <strong>Expandable Animation</strong> (<code>expandable_animation</code>) does that with one
+  wrapper around any widget: a <strong>card-to-fullscreen</strong> transition, a centered dialog or a bottom sheet, with
+  <strong>container morphing</strong>, optional <strong>shared elements</strong>, spring physics and
+  drag-to-dismiss.</p>
 
 <pre><code class="language-dart">ExpandableAnimation(
   borderRadius: BorderRadius.circular(20),
@@ -59,6 +59,9 @@ layout: landing
     <a class="card" href="{{ROOT}}examples/fullscreen-image/"><h3>Fullscreen image transition</h3><p>Open gallery thumbnails into an image viewer.</p></a>
     <a class="card" href="{{ROOT}}examples/drag-to-dismiss/"><h3>Drag-to-dismiss animation</h3><p>Interactive dismissal that cooperates with scrolling.</p></a>
     <a class="card" href="{{ROOT}}examples/container-transform/"><h3>Container transform animation</h3><p>How the morph works and how to tune it.</p></a>
-    <a class="card" href="{{ROOT}}examples/opencontainer-alternative/"><h3>OpenContainer alternative</h3><p>A fair comparison with Hero and OpenContainer.</p></a>
+    <a class="card" href="{{ROOT}}examples/shared-element-transition/"><h3>Shared element transition</h3><p>Fly an image on its own path inside the morph.</p></a>
+    <a class="card" href="{{ROOT}}examples/morphing-animation/"><h3>Spring morphing animation</h3><p>Overshoot on the way open, a settled collapse.</p></a>
+    <a class="card" href="{{ROOT}}examples/opencontainer-alternative/"><h3>Hero, OpenContainer or a custom route</h3><p>Which transition to use for a card-to-detail flow.</p></a>
   </div>
+  <p>Direct answers to the usual questions are on the <a href="{{ROOT}}faq/">FAQ</a>.</p>
 </section>

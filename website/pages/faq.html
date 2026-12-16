@@ -1,0 +1,80 @@
+---
+title: Expandable Animation FAQ — Cards, Dialogs, Springs and Gestures
+description: Answers about expandable_animation: accordions, card-to-fullscreen, dialogs, sheets, springs, shared elements and drag-to-dismiss.
+path: faq/
+heading: Frequently asked questions
+section: faq
+schema: faq
+---
+<article>
+  <p>Short answers for <code>expandable_animation</code> {{VERSION}}. Each one links to the guide or
+  reference that shows the code. Package:
+  <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a>
+  on pub.dev.</p>
+
+  <h2 id="package">What the package is</h2>
+  <h3>Is this an accordion or an ExpansionTile?</h3>
+  <p>No. An accordion or <code>ExpansionTile</code> grows a row in place. This package opens a separate
+  fullscreen page, dialog or sheet. The guide explains
+  <a href="{{ROOT}}examples/expandable-widget/">what "expandable" means here</a>.</p>
+
+  <h3>How do I animate a card to fullscreen?</h3>
+  <p>Wrap the card in an <code>ExpandableAnimation</code> and return the page from
+  <code>expandedBuilder</code>. A tap morphs the card's position, size, corner radius and color into the
+  page. Back, a downward drag or <code>Navigator.pop</code> reverses it. The
+  <a href="{{ROOT}}examples/card-to-fullscreen/">card to fullscreen guide</a> has the full example, and
+  <a href="{{ROOT}}getting-started/">Getting started</a> covers installation.</p>
+<pre><code class="language-dart">ExpandableAnimation(
+  borderRadius: BorderRadius.circular(20),
+  expandedBuilder: (context) =&gt; const ProductDetails(),
+  child: const ProductCard(),
+)</code></pre>
+
+  <h3>Can the expanded view be a dialog or a bottom sheet?</h3>
+  <p>Yes. <code>ExpandableAnimationMode.dialog()</code> centers a panel.
+  <code>ExpandableAnimationMode.sheet(heightFactor: 0.6)</code> anchors a partial-height sheet.
+  Both stay above the keyboard. <a href="{{ROOT}}documentation/#modes">Expansion modes</a>.</p>
+
+  <h3>Which Flutter version does it need?</h3>
+  <p>Flutter 3.27 and Dart 3.6 or later. The package depends only on the Flutter SDK.
+  The platform table is in the
+  <a href="https://pub.dev/packages/expandable_animation" rel="noopener">README on pub.dev</a>.</p>
+
+  <h2 id="motion">Motion and gestures</h2>
+  <h3>How do I use spring physics?</h3>
+  <p>Set <code>physics</code> to <code>ExpandableAnimationPhysics.smooth</code>, <code>bouncy</code>,
+  <code>snappy</code> or <code>spring(stiffness:, dampingRatio:)</code>. A damping ratio below 1
+  overshoots on the way open. Collapse is critically damped.
+  <a href="{{ROOT}}examples/morphing-animation/">Spring morphing</a>.</p>
+
+  <h3>How does drag-to-dismiss work with a scrolling page?</h3>
+  <p>The page scrolls until it reaches the edge being pulled. A further pull in a dismiss direction
+  shrinks the view. <a href="{{ROOT}}examples/drag-to-dismiss/">Drag-to-dismiss guide</a>.</p>
+
+  <h3>What happens when the platform asks for reduced motion?</h3>
+  <p><code>respectReducedMotion</code> is on by default. Transitions become instant when the platform
+  requests reduced motion. <a href="{{ROOT}}documentation/#accessibility">Accessibility</a>.</p>
+
+  <h2 id="content">Content inside the transition</h2>
+  <h3>How do shared element transitions work?</h3>
+  <p>Put an <code>ExpandableAnimationSlot</code> with the same tag in the card and in the expanded
+  view. That element flies on its own path while the container morphs.
+  <a href="{{ROOT}}examples/shared-element-transition/">Shared element guide</a>.</p>
+
+  <h3>Does the expanded page return a result?</h3>
+  <p>The expanded view does not hand a value back to the widget that opened it. Keep the result in
+  state both sides can read, or push a normal route when you need <code>Navigator.pop(result)</code>.</p>
+
+  <h3>Does it work with go_router?</h3>
+  <p>Yes, including <code>StatefulShellRoute</code> tabs. The expanded view has no URL.
+  <code>context.go()</code> from inside it leaves the view open while the page underneath stays.
+  Collapse first, then navigate. <a href="{{ROOT}}examples/go-router/">go_router guide</a>.</p>
+
+  <h2 id="choices">Choosing an approach</h2>
+  <h3>How is this different from Hero, OpenContainer and a custom route?</h3>
+  <p><code>Hero</code> flies one element between two routes you push. <code>OpenContainer</code> is the
+  Material container transform with a tap to open and back to close. A custom <code>PageRoute</code>
+  fits a motion these modes do not describe. This package is the route for a card, image, dialog or
+  sheet, with drag-to-dismiss and springs.
+  <a href="{{ROOT}}examples/opencontainer-alternative/">Side-by-side comparison</a>.</p>
+</article>

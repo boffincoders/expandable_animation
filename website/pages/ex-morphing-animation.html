@@ -64,6 +64,13 @@ AnimatedScale(
   child: const Icon(Icons.favorite),
 )</code></pre>
 
+  <h2 id="using-this-guide">Using this guide</h2>
+  <ul>
+    <li><strong>Package:</strong> <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a> {{VERSION}}.</li>
+    <li><strong>Prerequisites:</strong> set <code>physics</code> when the transition should follow a spring. That replaces <code>duration</code> and <code>curve</code>.</li>
+    <li><strong>Limitations:</strong> a damping ratio below 1 overshoots on the way open. Collapse is always critically damped. With <code>respectReducedMotion</code> (the default), a reduced-motion request plays no spring. <a href="{{ROOT}}documentation/#limitations">All limitations</a>.</li>
+  </ul>
+
   <h2>Try it</h2>
   <p>Switch to <em>Spring</em> in the <a href="{{ROOT}}playground/">playground</a>, or open the
   <a href="{{ROOT}}demo/#/app-store-cards">App Store-style cards demo</a>.</p>

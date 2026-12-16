@@ -47,7 +47,15 @@ schema: article
   <h2 id="next">Next steps</h2>
   <ul>
     <li>Read the <a href="{{ROOT}}documentation/">documentation</a> for modes, the controller, physics and gestures.</li>
+    <li>Check the <a href="{{ROOT}}faq/">FAQ</a> for accordions, dialogs, springs and go_router.</li>
     <li>Browse the <a href="{{ROOT}}examples/">examples</a>, from music players to App Store-style cards.</li>
     <li>Experiment in the <a href="{{ROOT}}playground/">transitions playground</a> and copy the generated code.</li>
+  </ul>
+
+  <h2 id="using-this-guide">Using this guide</h2>
+  <ul>
+    <li><strong>Package:</strong> <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a> {{VERSION}}. Flutter 3.27 and Dart 3.6 or later. No runtime dependencies besides the Flutter SDK.</li>
+    <li><strong>Prerequisites:</strong> an app with a navigator (<code>MaterialApp</code>, <code>CupertinoApp</code> or <code>WidgetsApp</code>).</li>
+    <li><strong>Limitations:</strong> the child and the expanded view are separate widget instances, so state that must survive the transition lives outside both. The expanded view is not a <code>Material</code>. <a href="{{ROOT}}documentation/#limitations">All limitations</a>.</li>
   </ul>
 </article>

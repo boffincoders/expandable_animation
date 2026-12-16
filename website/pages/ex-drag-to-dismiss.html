@@ -102,4 +102,11 @@ schema: article
   <a href="{{ROOT}}demo/#/app-store-cards">article cards</a> and the
   <a href="{{ROOT}}demo/#/music-player">music player</a>. Related:
   <a href="{{ROOT}}examples/ios-style-animations/">iOS-style animations</a>.</p>
+
+  <h2 id="using-this-guide">Using this guide</h2>
+  <ul>
+    <li><strong>Package:</strong> <a href="https://pub.dev/packages/expandable_animation" rel="noopener">expandable_animation</a> {{VERSION}}.</li>
+    <li><strong>Prerequisites:</strong> <code>enableDragToDismiss</code> left on (the default). For a scrolling page, the scrollable is at the edge you dismiss from.</li>
+    <li><strong>Limitations:</strong> a pointer the system cancels mid-drag is treated as a release. A <code>PopScope</code> with <code>canPop: false</code> inside the expanded view vetoes the drag. A completed Android predictive-back gesture collapses the view and does not follow the finger. <a href="{{ROOT}}documentation/#limitations">All limitations</a>.</li>
+  </ul>
 </article>

@@ -30,6 +30,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -43,6 +44,7 @@ FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 NAV = [
     ("getting-started/", "Getting started", "getting-started"),
     ("documentation/", "Documentation", "documentation"),
+    ("faq/", "FAQ", "faq"),
     ("examples/", "Examples", "examples"),
     ("playground/", "Playground", "playground"),
     ("benchmarks/", "Benchmarks", "benchmarks"),
@@ -91,8 +93,42 @@ ORGANIZATION = {
 }
 
 
+def plain_text(fragment: str) -> str:
+    """Visible text of an HTML fragment, with tags and extra space removed."""
+    # Block ends separate words; inline tags such as <code> do not, so
+    # punctuation after a link or code stays attached to it.
+    spaced = re.sub(r"</(?:p|li|ul|ol|pre|td|tr|h\d)>|<br\s*/?>", " ", fragment)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", spaced)).split())
+
+
+def last_changed(source: Path) -> str:
+    """Date of the last commit that touched the page; today if uncommitted."""
+    result = subprocess.run(
+        ["git", "log", "-1", "--format=%cs", "--", str(source)],
+        cwd=ROOT, capture_output=True, text=True, check=False)
+    return result.stdout.strip() or dt.date.today().isoformat()
+
+
+def faq_entities(body: str) -> list[dict[str, object]]:
+    """Question/answer pairs from the FAQ page's h3 headings."""
+    parts = re.split(r"<h3>(.*?)</h3>", body, flags=re.S)
+    entities: list[dict[str, object]] = []
+    for index in range(1, len(parts), 2):
+        question = plain_text(parts[index])
+        raw_answer = parts[index + 1] if index + 1 < len(parts) else ""
+        raw_answer = re.split(r"<h2[\s>]", raw_answer, maxsplit=1)[0]
+        answer = plain_text(raw_answer)
+        if question and answer:
+            entities.append({
+                "@type": "Question",
+                "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            })
+    return entities
+
+
 def structured_data(meta: dict[str, str], url: str, site_url: str,
-                    version: str) -> str:
+                    version: str, body: str = "") -> str:
     organization = {**ORGANIZATION, "logo": urljoin(site_url, "assets/brand/bc-gold.png")}
     graph: list[dict[str, object]] = [organization]
     org_ref = {"@id": ORGANIZATION["@id"]}
@@ -120,8 +156,21 @@ def structured_data(meta: dict[str, str], url: str, site_url: str,
             "inLanguage": "en",
             "proficiencyLevel": "Beginner",
             "about": "Flutter animation",
+            "image": urljoin(site_url, "assets/social-preview.png"),
+            "dateModified": meta["changed"],
             "author": org_ref,
             "publisher": org_ref,
+        })
+    elif meta.get("schema") == "faq":
+        entities = faq_entities(body)
+        if not entities:
+            sys.exit(f"error: FAQ page {meta['path']} has no questions")
+        graph.append({
+            "@type": "FAQPage",
+            "url": url,
+            "inLanguage": "en",
+            "dateModified": meta["changed"],
+            "mainEntity": entities,
         })
     crumbs = [{"name": "Home", "item": site_url}]
     parts = [p for p in meta["path"].strip("/").split("/") if p]
@@ -151,6 +200,7 @@ SECTION_EYEBROWS = {
     "examples": "Examples",
     "playground": "Playground",
     "benchmarks": "Benchmarks",
+    "faq": "FAQ",
 }
 
 
@@ -194,7 +244,9 @@ def render(layout: str, meta: dict[str, str], body: str, site_url: str,
         "{{ROOT}}": root,
         "{{NAV}}": "\n          ".join(nav),
         "{{VERSION}}": version,
-        "{{STRUCTURED_DATA}}": structured_data(meta, url, site_url, version),
+        "{{STRUCTURED_DATA}}": structured_data(
+            meta, url, site_url, version,
+            body.replace("{{ROOT}}", root).replace("{{VERSION}}", version)),
         "{{OG_TYPE}}": "website" if meta.get("schema") == "software" else "article",
         "{{ROBOTS}}": '<meta name="robots" content="noindex">' if is_404 else "",
         "{{HERO_CLASS}}": "hero" if meta.get("layout") == "landing" else "page-header",
@@ -269,11 +321,13 @@ def main() -> None:
 
     layout = (WEBSITE / "layout.html").read_text(encoding="utf-8")
     today = dt.date.today().isoformat()
-    sitemap_urls = []
+    sitemap_urls: list[tuple[str, str]] = []
     seen_titles: dict[str, str] = {}
     seen_descriptions: dict[str, str] = {}
+    llms_pages: list[tuple[str, str, str, str]] = []
     for source in sorted((WEBSITE / "pages").glob("*.html")):
         meta, body = parse_page(source)
+        meta["changed"] = last_changed(source)
         for seen, key in ((seen_titles, "title"), (seen_descriptions, "description")):
             if meta[key] in seen:
                 sys.exit(f"error: duplicate {key} in {source.name} and {seen[meta[key]]}")
@@ -285,18 +339,20 @@ def main() -> None:
         target.write_text(render(layout, meta, body, site_url, args.version),
                           encoding="utf-8")
         if meta.get("sitemap", "yes") != "no":
-            sitemap_urls.append(urljoin(site_url, meta["path"]))
+            page_url = urljoin(site_url, meta["path"])
+            sitemap_urls.append((page_url, meta["changed"]))
+            llms_pages.append((meta["path"], meta["heading"], page_url, meta["description"]))
 
     if args.demo:
         demo = Path(args.demo)
         if not (demo / "index.html").exists():
             sys.exit(f"error: no Flutter web build at {demo}")
         shutil.copytree(demo, OUT / "demo")
-        sitemap_urls.append(urljoin(site_url, "demo/"))
+        sitemap_urls.append((urljoin(site_url, "demo/"), today))
 
     entries = "\n".join(
-        f"  <url><loc>{html.escape(u)}</loc><lastmod>{today}</lastmod></url>"
-        for u in sitemap_urls
+        f"  <url><loc>{html.escape(u)}</loc><lastmod>{changed}</lastmod></url>"
+        for u, changed in sitemap_urls
     )
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -308,6 +364,33 @@ def main() -> None:
         f"User-agent: *\nAllow: /\n\nSitemap: {urljoin(site_url, 'sitemap.xml')}\n",
         encoding="utf-8",
     )
+    llms_pages.sort(key=lambda item: (item[0] != "", item[0]))
+    llms_lines = [
+        "# expandable_animation",
+        "",
+        "> Flutter card-to-fullscreen animations, container morphing and shared "
+        "element transitions with spring physics, drag-to-dismiss, dialogs and "
+        "bottom sheets. An accordion or ExpansionTile grows a row in place; this "
+        "package opens a separate larger view.",
+        "",
+        f"- Version: {args.version}",
+        "- Requires Flutter 3.27 and Dart 3.6 or later.",
+        "- Runtime dependencies: the Flutter SDK only.",
+        "- License: MIT",
+        "- Package: https://pub.dev/packages/expandable_animation",
+        "- API reference: https://pub.dev/documentation/expandable_animation/latest/",
+        "- Repository: https://github.com/boffincoders/expandable_animation",
+        f"- Live demo: {urljoin(site_url, 'demo/')}",
+        "",
+        "## Pages",
+        "",
+    ]
+    llms_lines.extend(
+        f"- [{heading}]({page_url}): {description}"
+        for _, heading, page_url, description in llms_pages
+    )
+    llms_lines.append("")
+    (OUT / "llms.txt").write_text("\n".join(llms_lines), encoding="utf-8")
     # GitHub Pages: serve files as-is, without Jekyll processing.
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
