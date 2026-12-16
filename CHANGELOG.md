@@ -3,6 +3,16 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- README: banner and more badges, recipes for common transitions, an FAQ and
+  a comparison that includes a custom route. Installation and quick start
+  moved to the top.
+- Website: FAQ page, prerequisites and limitations on every guide, a new
+  link preview image, and an `llms.txt` page index.
+- pub.dev: new package description and topics.
+- No changes to the library code.
+
 ## 0.6.1
 
 - Tested on a physical iPad (9th generation, iPadOS 27): the example's

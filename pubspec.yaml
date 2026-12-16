@@ -1,8 +1,8 @@
 name: expandable_animation
 description: >-
-  Flutter widget-to-fullscreen and card expansion animations with container
-  morphing, spring physics and drag-to-dismiss. Not an accordion or
-  ExpansionTile.
+  Flutter card-to-fullscreen animations, container
+  morphing and shared element transitions with spring
+  physics, drag-to-dismiss, dialogs and bottom sheets.
 version: 0.6.1
 homepage: https://boffincoders.github.io/expandable_animation/
 repository: https://github.com/boffincoders/expandable_animation
@@ -23,8 +23,8 @@ screenshots:
 topics:
   - animation
   - transition
-  - expandable
   - fullscreen
+  - bottom-sheet
   - gesture
 
 environment:

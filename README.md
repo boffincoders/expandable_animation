@@ -1,24 +1,40 @@
-# Expandable Animation — Flutter Widget to Fullscreen Animations
+# Expandable Animation — Flutter Card to Fullscreen Animations
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/boffincoders/expandable_animation/main/screenshots/banner.png" alt="Expandable Animation: Flutter card to fullscreen, dialog or sheet in one widget, by Boffin Coders" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/boffincoders/expandable_animation/actions/workflows/ci.yml"><img src="https://github.com/boffincoders/expandable_animation/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI build status"></a>
+  <a href="https://github.com/boffincoders/expandable_animation/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fboffincoders.github.io%2Fexpandable_animation%2Fcoverage.json" alt="code coverage"></a>
+  <a href="https://pub.dev/packages/expandable_animation"><img src="https://img.shields.io/pub/v/expandable_animation?color=2563eb" alt="pub.dev version"></a>
+  <a href="https://pub.dev/packages/expandable_animation/score"><img src="https://img.shields.io/pub/points/expandable_animation?color=d4a012" alt="pub points"></a>
+  <a href="https://pub.dev/packages/expandable_animation/score"><img src="https://img.shields.io/pub/dm/expandable_animation?color=10b981" alt="monthly downloads"></a>
+  <a href="https://github.com/boffincoders/expandable_animation/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-059669" alt="license: MIT"></a>
+  <a href="https://boffincoders.github.io/expandable_animation/documentation/"><img src="https://img.shields.io/badge/documentation-website-0ea5e9" alt="documentation"></a>
+  <a href="https://pub.dev/packages/expandable_animation/score"><img src="https://img.shields.io/badge/wasm-compatible-654ff0" alt="WASM compatible"></a>
+  <a href="https://pub.dev/packages/expandable_animation"><img src="https://img.shields.io/badge/platforms-android%20%7C%20ios%20%7C%20macos%20%7C%20web%20%7C%20windows%20%7C%20linux-0284c7" alt="platforms: Android, iOS, macOS, web, Windows and Linux"></a>
+  <a href="https://boffincoders.github.io/expandable_animation/documentation/#modes"><img src="https://img.shields.io/badge/expands%20to-fullscreen%20%7C%20dialog%20%7C%20sheet%20%7C%20custom-7c3aed" alt="expands to: fullscreen, dialog, sheet or custom bounds"></a>
+  <a href="https://pub.dev/packages/expandable_animation"><img src="https://img.shields.io/badge/dependencies-flutter%20sdk%20only-0d9488" alt="dependencies: Flutter SDK only"></a>
+  <a href="https://boffincoders.com"><img src="https://img.shields.io/badge/made%20by-Boffin%20Coders-d4a012" alt="made by Boffin Coders"></a>
+</p>
 
 **Expand any widget. Animate every transition.**
 
-[![pub package](https://img.shields.io/pub/v/expandable_animation.svg)](https://pub.dev/packages/expandable_animation)
-[![CI](https://github.com/boffincoders/expandable_animation/actions/workflows/ci.yml/badge.svg)](https://github.com/boffincoders/expandable_animation/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Building a card that grows into a page usually means a custom route, measured
+bounds and a dismiss gesture. This package morphs any widget into a fullscreen
+page, a dialog or a bottom sheet — position, size, corner radius and color —
+with spring physics, shared elements and drag-to-dismiss.
 
-Expandable Animation is a Flutter package for **widget-to-fullscreen
-transitions**, **expandable card animations** and interactive **container
-morphing**. Wrap any widget, give it an expanded view, and the package morphs
-its position, size, corner radius and color into a fullscreen page, a dialog
-or a bottom sheet — with spring physics, drag-to-dismiss and a smooth reverse
-animation back into place.
-
-It is not an accordion or an `ExpansionTile` replacement: it turns a widget
-into a separate, larger experience, like the cards in an app store, a mini
-music player or a photo thumbnail.
+An accordion or an `ExpansionTile` grows a row in place. This package turns a
+widget into a separate, larger experience, like the cards in an app store, a
+mini music player or a photo thumbnail.
 
 **[Live demo](https://boffincoders.github.io/expandable_animation/demo/)** ·
-**[Documentation](https://boffincoders.github.io/expandable_animation/)** ·
+**[Website and guides](https://boffincoders.github.io/expandable_animation/)** ·
+**[Examples](https://boffincoders.github.io/expandable_animation/examples/)** ·
+**[FAQ](https://boffincoders.github.io/expandable_animation/faq/)** ·
+**[Benchmarks](https://boffincoders.github.io/expandable_animation/benchmarks/)** ·
 **[API reference](https://pub.dev/documentation/expandable_animation/latest/)**
 
 <p align="center">
@@ -33,6 +49,144 @@ music player or a photo thumbnail.
 
 The animations above are rendered frame by frame from the [example app](example/)
 with `./scripts/record_media.sh`.
+
+## Installation
+
+```bash
+flutter pub add expandable_animation
+```
+
+```dart
+import 'package:expandable_animation/expandable_animation.dart';
+```
+
+Flutter 3.27 and Dart 3.6 or later. No runtime dependencies besides the
+Flutter SDK.
+
+## Quick start
+
+```dart
+ExpandableAnimation(
+  borderRadius: BorderRadius.circular(20),
+  expandedBuilder: (context) => const ProductDetails(),
+  child: const ProductCard(),
+)
+```
+
+Tap the card and it morphs into `ProductDetails`. Drag down, press back or
+call `Navigator.pop(context)` to collapse it. The snippets in this README match
+this version of the package.
+
+## Recipes
+
+Each recipe is a working pattern. The linked guide covers behavior, limitations
+and a runnable demo.
+
+### Animated product card
+
+Match the surface to the card's corner radius and the page's color so the morph
+reads as one object:
+
+```dart
+ExpandableAnimation(
+  borderRadius: BorderRadius.circular(20),
+  collapsedColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+  expandedColor: Theme.of(context).colorScheme.surface,
+  semanticLabel: 'Open ${product.name}',
+  expandedBuilder: (context) => ProductDetails(product: product),
+  child: ProductCard(product: product),
+)
+```
+
+[Card to fullscreen guide](https://boffincoders.github.io/expandable_animation/examples/card-to-fullscreen/).
+
+### App Store-style card expansion
+
+Open an editorial card with a spring. The article scrolls until it is pulled
+down from the top:
+
+```dart
+ExpandableAnimation(
+  physics: ExpandableAnimationPhysics.snappy,
+  backgroundBlur: 8,
+  expandedBuilder: (context) => ArticlePage(story: story),
+  child: StoryCard(story: story),
+)
+```
+
+[App Store-style card guide](https://boffincoders.github.io/expandable_animation/examples/app-store-card-animation/).
+
+### Expandable music player
+
+Keep the current track and the playback position above both widgets. The mini
+player and the full player are separate instances:
+
+```dart
+ExpandableAnimation(
+  controller: controller,
+  expandedBuilder: (context) => FullPlayer(playback: playback),
+  child: MiniPlayer(playback: playback),
+)
+```
+
+[Expandable music player guide](https://boffincoders.github.io/expandable_animation/examples/expandable-music-player/).
+
+### Thumbnail-to-fullscreen image
+
+`ExpandableAnimationZoomable` shares one-finger drags with drag-to-dismiss:
+
+```dart
+ExpandableAnimation(
+  backgroundOpacity: 1,
+  expandedBuilder: (context) => ExpandableAnimationZoomable(
+    maxScale: 4,
+    child: Image.asset('assets/photo.jpg', fit: BoxFit.contain),
+  ),
+  child: Image.asset('assets/photo_thumb.jpg', fit: BoxFit.cover),
+)
+```
+
+[Fullscreen image guide](https://boffincoders.github.io/expandable_animation/examples/fullscreen-image/).
+
+### Interactive drag-to-dismiss
+
+The expanded view follows the finger, then settles closed or springs back. A
+scrolling page keeps scrolling until it reaches the edge being pulled:
+
+```dart
+ExpandableAnimation(
+  gestureConfig: const ExpandableAnimationGestureConfig(
+    dismissThreshold: 0.2,
+    velocityThreshold: 700,
+  ),
+  expandedBuilder: (context) => const DetailsPage(),
+  child: const SummaryCard(),
+)
+```
+
+[Drag-to-dismiss guide](https://boffincoders.github.io/expandable_animation/examples/drag-to-dismiss/).
+The full configuration is under [Gesture configuration](#gesture-configuration).
+
+### Spring animation
+
+`physics` replaces `duration` and `curve`. Presets are `smooth`, `bouncy` and
+`snappy`. A damping ratio below 1 overshoots while opening. Collapse is always
+critically damped:
+
+```dart
+ExpandableAnimation(
+  physics: const ExpandableAnimationPhysics.spring(
+    stiffness: 220,
+    dampingRatio: 0.72,
+  ),
+  expandedBuilder: (context) => const ArticlePage(),
+  child: const StoryCard(),
+)
+```
+
+[Morphing guide](https://boffincoders.github.io/expandable_animation/examples/morphing-animation/)
+· tune the same values in the
+[playground](https://boffincoders.github.io/expandable_animation/playground/).
 
 ## Why use Expandable Animation?
 
@@ -79,29 +233,6 @@ into one wrapper:
   gone
 - Works with `MaterialApp`, `CupertinoApp` and `WidgetsApp`; inherited themes
   are carried into the expanded view
-
-## Installation
-
-```bash
-flutter pub add expandable_animation
-```
-
-```dart
-import 'package:expandable_animation/expandable_animation.dart';
-```
-
-## Quick start
-
-```dart
-ExpandableAnimation(
-  borderRadius: BorderRadius.circular(20),
-  expandedBuilder: (context) => const ProductDetails(),
-  child: const ProductCard(),
-)
-```
-
-Tap the card and it morphs into `ProductDetails`. Drag down, press back or
-call `Navigator.pop(context)` to collapse it.
 
 ## Basic usage
 
@@ -372,20 +503,19 @@ ExpandableAnimation(
 )
 ```
 
-## Real-world examples
+## More examples
 
 The [example app](example/) and the
-[live demo](https://boffincoders.github.io/expandable_animation/demo/) include:
+[live demo](https://boffincoders.github.io/expandable_animation/demo/) also
+include a profile card (dialog), a dashboard widget and notifications (sheet).
 
-- [Product card to fullscreen](https://boffincoders.github.io/expandable_animation/examples/card-to-fullscreen/)
-- [Expandable music player](https://boffincoders.github.io/expandable_animation/examples/expandable-music-player/)
-- [Fullscreen image transition](https://boffincoders.github.io/expandable_animation/examples/fullscreen-image/)
-- [App Store-style cards](https://boffincoders.github.io/expandable_animation/examples/app-store-card-animation/)
+- [Container transform](https://boffincoders.github.io/expandable_animation/examples/container-transform/)
+- [Shared element transition](https://boffincoders.github.io/expandable_animation/examples/shared-element-transition/)
+- [Expandable widget, and how it differs from an accordion](https://boffincoders.github.io/expandable_animation/examples/expandable-widget/)
 - [iOS-style animations](https://boffincoders.github.io/expandable_animation/examples/ios-style-animations/)
 - [go_router and ShellRoute](https://boffincoders.github.io/expandable_animation/examples/go-router/)
-- Expandable profile card, dashboard widget and notifications
-- A [transitions playground](https://boffincoders.github.io/expandable_animation/playground/)
-  that generates code for the options you pick
+- [OpenContainer and Hero comparison](https://boffincoders.github.io/expandable_animation/examples/opencontainer-alternative/)
+- [Transitions playground](https://boffincoders.github.io/expandable_animation/playground/)
 
 ## Public API reference
 
@@ -518,19 +648,23 @@ lazy, for example with `ListView.builder`.
 
 ## Comparison with related Flutter animation approaches
 
-| | `Hero` | `OpenContainer` (animations package) | `ExpandableAnimation` |
-| --- | --- | --- | --- |
-| Setup | Matching tags on two routes | One widget with open/closed builders | One widget with child and expanded builder |
-| Animates | Shared element between routes | Container transform to a new route | Container transform to fullscreen, dialog, sheet or custom bounds |
-| Interactive drag-to-dismiss | No | No | Yes, with scroll coordination |
-| Spring physics | No | No | Yes |
-| Programmatic control | Via navigation | Via the `openContainer` callback | `ExpandableAnimationController` |
-| Dependencies | Flutter SDK | `animations` package | Flutter SDK |
+| | `Hero` | `OpenContainer` (`animations`) | Custom route | `ExpandableAnimation` |
+| --- | --- | --- | --- | --- |
+| Setup | Matching tags on two routes you push | One widget, closed and open builders | A `PageRoute`, measured bounds and a gesture recognizer | One widget, child and expanded builder |
+| Animates | A shared element between routes | Container transform into a new route | The motion you code | Container transform to fullscreen, dialog, sheet or custom bounds |
+| Interactive drag-to-dismiss | No | No | You build it | Yes, with scroll coordination |
+| Spring physics | No | No | You build it | Yes. Collapse is critically damped |
+| Programmatic control | Navigation | `openContainer` callback | The route's controller | `ExpandableAnimationController` |
+| Value returned to the opener | The route you push can return one | `close(returnValue: result)` | The route can return one | No. Share a model, or push a normal route when you need a result |
+| Dependencies | Flutter SDK | `animations` package | Flutter SDK | Flutter SDK |
 
-Each approach has its place: `Hero` is ideal for a shared element between two
-full pages, and `OpenContainer` follows the Material container transform
-specification closely. Expandable Animation focuses on interactive,
-gesture-driven expansion with one wrapper.
+`Hero` fits when one element travels between two full pages and the destination
+is an ordinary push. `OpenContainer` fits when you want the Material container
+transform and a tap-to-open, back-to-close flow. A custom route fits when the
+motion is specific to one screen and is not a container growing into a
+fullscreen page, dialog, sheet or rectangle that
+`ExpandableAnimationMode.custom` can describe. Expandable Animation is that
+route for the card, image, dialog and sheet cases.
 
 ## Navigation
 
@@ -566,10 +700,65 @@ gesture-driven expansion with one wrapper.
   as `ListTile` or `InkWell`, must be inside a `Material` or `Scaffold` in
   `expandedBuilder`.
 
+## FAQ
+
+### Is this an accordion or an ExpansionTile?
+
+No. An accordion or `ExpansionTile` grows a row in place. This package opens a
+separate fullscreen page, dialog or sheet. See
+[what "expandable" means here](https://boffincoders.github.io/expandable_animation/examples/expandable-widget/).
+
+### How do I animate a card to fullscreen?
+
+Wrap the card and return the page from `expandedBuilder`. See
+[Quick start](#quick-start) and the
+[card to fullscreen guide](https://boffincoders.github.io/expandable_animation/examples/card-to-fullscreen/).
+
+### Can the expanded view be a dialog or a bottom sheet?
+
+Yes. `ExpandableAnimationMode.dialog()` centers a panel.
+`ExpandableAnimationMode.sheet(heightFactor: 0.6)` anchors a partial-height
+sheet. Both stay above the keyboard. See
+[Expansion modes](#expansion-modes).
+
+### How do I use spring physics?
+
+Set `physics` to `ExpandableAnimationPhysics.smooth`, `.bouncy`, `.snappy` or
+`.spring(stiffness:, dampingRatio:)`. See
+[Spring animation](#spring-animation).
+
+### How do shared element transitions work?
+
+Put an `ExpandableAnimationSlot` with the same tag in the card and in the
+expanded view. That element flies on its own path while the container morphs.
+See [Shared element slots](#shared-element-slots).
+
+### How does drag-to-dismiss work with a scrolling page?
+
+The page scrolls until it reaches the edge being pulled. A further pull in a
+dismiss direction shrinks the view. See
+[Gesture configuration](#gesture-configuration).
+
+### How is this different from Hero, OpenContainer and a custom route?
+
+See [Comparison with related Flutter animation approaches](#comparison-with-related-flutter-animation-approaches).
+
+### Does the expanded page return a result?
+
+The expanded view does not hand a value back to the widget that opened it.
+Keep the result in state both sides can read, or push a normal route when you
+need `Navigator.pop(result)`.
+
+### Which Flutter version does it need?
+
+Flutter 3.27 and Dart 3.6 or later. The package depends only on the Flutter
+SDK. Status by platform is in [Platform support](#platform-support).
+
 ## Documentation
 
 - [Getting started](https://boffincoders.github.io/expandable_animation/getting-started/)
 - [Documentation](https://boffincoders.github.io/expandable_animation/documentation/)
+- [FAQ](https://boffincoders.github.io/expandable_animation/faq/)
 - [Examples](https://boffincoders.github.io/expandable_animation/examples/)
 - [OpenContainer alternative](https://boffincoders.github.io/expandable_animation/examples/opencontainer-alternative/)
 - [Changelog](CHANGELOG.md)
