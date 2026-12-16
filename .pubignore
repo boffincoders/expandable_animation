@@ -5,6 +5,8 @@
 docs/
 website/
 scripts/
+# The README loads the banner from GitHub.
+screenshots/banner.png
 coverage/
 build/
 test/golden/failures/
