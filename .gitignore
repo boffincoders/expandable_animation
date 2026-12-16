@@ -39,5 +39,8 @@ build/
 .dart_tool/
 **/.flutter-plugins-dependencies
 
+# Python bytecode of the scripts
+__pycache__/
+
 # Hand-written JavaScript of the documentation website is source, not output
 !website/**/*.js
