@@ -8,7 +8,8 @@ usage() {
 Usage: ./scripts/ci.sh [options]
 
 With no options, runs the standard checks:
-  setup, format, analyze, unit and widget tests, coverage, package validation.
+  setup, format, analyze, public API snapshot, unit and widget tests,
+  coverage, package validation.
 
 Options:
   --all          Standard checks plus integration tests, goldens (macOS only),
@@ -22,6 +23,7 @@ Options:
   --web          Build the web demo.
   --docs         Build the documentation website (without the demo).
   --package      Package metadata validation and publish dry run.
+  --api          Public API compared with the committed snapshot.
   --no-setup     Skip toolchain checks and dependency installation.
   -h, --help     Show this help.
 
@@ -34,7 +36,7 @@ setup=true
 selected=()
 for arg in "$@"; do
   case "$arg" in
-    --all) selected+=(format analyze coverage package integration goldens devices web docs) ;;
+    --all) selected+=(format analyze api coverage package integration goldens devices web docs) ;;
     --test) selected+=(format analyze test) ;;
     --coverage) selected+=(coverage) ;;
     --integration) selected+=(integration) ;;
@@ -43,13 +45,14 @@ for arg in "$@"; do
     --web) selected+=(web) ;;
     --docs) selected+=(docs) ;;
     --package) selected+=(package) ;;
+    --api) selected+=(api) ;;
     --no-setup) setup=false ;;
     -h|--help) usage; exit 0 ;;
     *) usage; fail "Unknown option: $arg" ;;
   esac
 done
 if [[ ${#selected[@]} -eq 0 ]]; then
-  selected=(format analyze coverage package)
+  selected=(format analyze api coverage package)
 fi
 
 has() { local item; for item in "${selected[@]}"; do [[ "$item" == "$1" ]] && return 0; done; return 1; }
@@ -58,6 +61,7 @@ started=$(date +%s)
 $setup && "$S/setup.sh"
 has format && "$S/format.sh"
 has analyze && "$S/analyze.sh"
+has api && "$S/api_surface.sh"
 if has coverage; then
   "$S/coverage.sh"
 elif has test; then

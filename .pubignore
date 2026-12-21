@@ -5,6 +5,7 @@
 docs/
 website/
 scripts/
+tool/
 # The README loads the banner from GitHub.
 screenshots/banner.png
 coverage/

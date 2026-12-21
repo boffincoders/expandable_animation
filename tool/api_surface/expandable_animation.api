@@ -1,0 +1,182 @@
+ExpandableAnimation.ExpandableAnimation.new: ExpandableAnimation({Key? key, required Widget child, required Widget Function(BuildContext) expandedBuilder, ExpandableAnimationController? controller, Object? tag, ExpandableAnimationMode? mode, Duration? duration, Duration? reverseDuration, Curve? curve, Curve? reverseCurve, ExpandableAnimationPhysics? physics, BorderRadius? borderRadius, BorderRadius? expandedBorderRadius, Color? collapsedColor, Color? expandedColor, Color? backgroundColor, double? backgroundOpacity, double? backgroundBlur, bool? dismissOnBackgroundTap, bool? enableDragToDismiss, ExpandableAnimationGestureConfig? gestureConfig, bool expandOnTap = true, bool enabled = true, bool? hideSourceWhileExpanded, bool? useRootNavigator, bool? respectReducedMotion, Widget Function(BuildContext, Animation<double>, Widget, Widget)? transitionBuilder, String? semanticLabel, String? backgroundSemanticLabel, double? hoverScale, void Function()? onExpanded, void Function()? onCollapsed, void Function(ExpandableAnimationPhase)? onPhaseChanged})
+ExpandableAnimation.backgroundBlur: final double? backgroundBlur
+ExpandableAnimation.backgroundColor: final Color? backgroundColor
+ExpandableAnimation.backgroundOpacity: final double? backgroundOpacity
+ExpandableAnimation.backgroundSemanticLabel: final String? backgroundSemanticLabel
+ExpandableAnimation.borderRadius: final BorderRadius? borderRadius
+ExpandableAnimation.child: final Widget child
+ExpandableAnimation.collapsedColor: final Color? collapsedColor
+ExpandableAnimation.controller: final ExpandableAnimationController? controller
+ExpandableAnimation.createState: State<ExpandableAnimation> createState()
+ExpandableAnimation.curve: final Curve? curve
+ExpandableAnimation.debugFillProperties: void debugFillProperties(DiagnosticPropertiesBuilder properties)
+ExpandableAnimation.defaultTransitionBuilder: static Widget defaultTransitionBuilder(BuildContext context, Animation<double> animation, Widget collapsed, Widget expanded)
+ExpandableAnimation.dismissOnBackgroundTap: final bool? dismissOnBackgroundTap
+ExpandableAnimation.duration: final Duration? duration
+ExpandableAnimation.enableDragToDismiss: final bool? enableDragToDismiss
+ExpandableAnimation.enabled: final bool enabled
+ExpandableAnimation.expandOnTap: final bool expandOnTap
+ExpandableAnimation.expandedBorderRadius: final BorderRadius? expandedBorderRadius
+ExpandableAnimation.expandedBuilder: final Widget Function(BuildContext) expandedBuilder
+ExpandableAnimation.expandedColor: final Color? expandedColor
+ExpandableAnimation.gestureConfig: final ExpandableAnimationGestureConfig? gestureConfig
+ExpandableAnimation.hideSourceWhileExpanded: final bool? hideSourceWhileExpanded
+ExpandableAnimation.hoverScale: final double? hoverScale
+ExpandableAnimation.maybeOf: static ExpandableAnimationController? maybeOf(BuildContext context)
+ExpandableAnimation.mode: final ExpandableAnimationMode? mode
+ExpandableAnimation.of: static ExpandableAnimationController of(BuildContext context)
+ExpandableAnimation.onCollapsed: final void Function()? onCollapsed
+ExpandableAnimation.onExpanded: final void Function()? onExpanded
+ExpandableAnimation.onPhaseChanged: final void Function(ExpandableAnimationPhase)? onPhaseChanged
+ExpandableAnimation.physics: final ExpandableAnimationPhysics? physics
+ExpandableAnimation.respectReducedMotion: final bool? respectReducedMotion
+ExpandableAnimation.reverseCurve: final Curve? reverseCurve
+ExpandableAnimation.reverseDuration: final Duration? reverseDuration
+ExpandableAnimation.semanticLabel: final String? semanticLabel
+ExpandableAnimation.tag: final Object? tag
+ExpandableAnimation.transitionBuilder: final Widget Function(BuildContext, Animation<double>, Widget, Widget)? transitionBuilder
+ExpandableAnimation.useRootNavigator: final bool? useRootNavigator
+ExpandableAnimation: class ExpandableAnimation extends StatefulWidget
+ExpandableAnimationController.ExpandableAnimationController.new: ExpandableAnimationController()
+ExpandableAnimationController.collapse: Future<void> collapse()
+ExpandableAnimationController.dispose: void dispose()
+ExpandableAnimationController.expand: Future<void> expand()
+ExpandableAnimationController.isAnimating: bool get isAnimating
+ExpandableAnimationController.isAttached: bool get isAttached
+ExpandableAnimationController.isCollapsed: bool get isCollapsed
+ExpandableAnimationController.isDragging: bool get isDragging
+ExpandableAnimationController.isExpanded: bool get isExpanded
+ExpandableAnimationController.phase: ExpandableAnimationPhase get phase
+ExpandableAnimationController.progress: double get progress
+ExpandableAnimationController.toString: String toString()
+ExpandableAnimationController.toggle: Future<void> toggle()
+ExpandableAnimationController: class ExpandableAnimationController extends ChangeNotifier
+ExpandableAnimationDismissDirection.axis: Axis get axis
+ExpandableAnimationDismissDirection.down: static const ExpandableAnimationDismissDirection down
+ExpandableAnimationDismissDirection.fromDelta: static ExpandableAnimationDismissDirection fromDelta(Axis axis, double delta)
+ExpandableAnimationDismissDirection.left: static const ExpandableAnimationDismissDirection left
+ExpandableAnimationDismissDirection.right: static const ExpandableAnimationDismissDirection right
+ExpandableAnimationDismissDirection.unit: Offset get unit
+ExpandableAnimationDismissDirection.up: static const ExpandableAnimationDismissDirection up
+ExpandableAnimationDismissDirection: enum ExpandableAnimationDismissDirection
+ExpandableAnimationGestureConfig.==: bool ==(Object other)
+ExpandableAnimationGestureConfig.ExpandableAnimationGestureConfig.new: ExpandableAnimationGestureConfig({double dismissThreshold = 0.2, double velocityThreshold = 700.0, double minScale = 0.85, double dragResistance = 0.6, bool enableHapticFeedback = true, bool dismissFromScrollableContent = true, bool clampScrollPhysics = true, bool matchReleaseVelocity = true, Set<ExpandableAnimationDismissDirection> dismissDirections = const <ExpandableAnimationDismissDirection>{ExpandableAnimationDismissDirection.down}})
+ExpandableAnimationGestureConfig.allowsAxis: bool allowsAxis(Axis axis)
+ExpandableAnimationGestureConfig.clampScrollPhysics: final bool clampScrollPhysics
+ExpandableAnimationGestureConfig.copyWith: ExpandableAnimationGestureConfig copyWith({double? dismissThreshold, double? velocityThreshold, double? minScale, double? dragResistance, bool? enableHapticFeedback, bool? dismissFromScrollableContent, bool? clampScrollPhysics, bool? matchReleaseVelocity, Set<ExpandableAnimationDismissDirection>? dismissDirections})
+ExpandableAnimationGestureConfig.dismissDirections: final Set<ExpandableAnimationDismissDirection> dismissDirections
+ExpandableAnimationGestureConfig.dismissFromScrollableContent: final bool dismissFromScrollableContent
+ExpandableAnimationGestureConfig.dismissThreshold: final double dismissThreshold
+ExpandableAnimationGestureConfig.dragResistance: final double dragResistance
+ExpandableAnimationGestureConfig.enableHapticFeedback: final bool enableHapticFeedback
+ExpandableAnimationGestureConfig.hashCode: int get hashCode
+ExpandableAnimationGestureConfig.matchReleaseVelocity: final bool matchReleaseVelocity
+ExpandableAnimationGestureConfig.minScale: final double minScale
+ExpandableAnimationGestureConfig.toString: String toString()
+ExpandableAnimationGestureConfig.velocityThreshold: final double velocityThreshold
+ExpandableAnimationGestureConfig: class ExpandableAnimationGestureConfig
+ExpandableAnimationMode.ExpandableAnimationMode.custom: ExpandableAnimationMode.custom(Rect Function(ExpandedBoundsContext) resolver)
+ExpandableAnimationMode.ExpandableAnimationMode.dialog: ExpandableAnimationMode.dialog({EdgeInsets margin, Size maxSize}) {defaults: margin = const EdgeInsets.all(24), maxSize = const Size(560, 720)}
+ExpandableAnimationMode.ExpandableAnimationMode.fullscreen: ExpandableAnimationMode.fullscreen({bool useSafeArea}) {defaults: useSafeArea = false}
+ExpandableAnimationMode.ExpandableAnimationMode.new: ExpandableAnimationMode()
+ExpandableAnimationMode.ExpandableAnimationMode.sheet: ExpandableAnimationMode.sheet({double heightFactor, double maxWidth}) {defaults: heightFactor = 0.6, maxWidth = 640}
+ExpandableAnimationMode.resolve: Rect resolve(ExpandedBoundsContext context)
+ExpandableAnimationMode: abstract class ExpandableAnimationMode
+ExpandableAnimationPhase.collapsed: static const ExpandableAnimationPhase collapsed
+ExpandableAnimationPhase.collapsing: static const ExpandableAnimationPhase collapsing
+ExpandableAnimationPhase.expanded: static const ExpandableAnimationPhase expanded
+ExpandableAnimationPhase.expanding: static const ExpandableAnimationPhase expanding
+ExpandableAnimationPhase.isAnimating: bool get isAnimating
+ExpandableAnimationPhase.isOpen: bool get isOpen
+ExpandableAnimationPhase: enum ExpandableAnimationPhase
+ExpandableAnimationPhysics.==: bool ==(Object other)
+ExpandableAnimationPhysics.ExpandableAnimationPhysics.spring: ExpandableAnimationPhysics.spring({double mass = 1.0, double stiffness = 180.0, double dampingRatio = 0.85})
+ExpandableAnimationPhysics.bouncy: static const ExpandableAnimationPhysics bouncy
+ExpandableAnimationPhysics.copyWith: ExpandableAnimationPhysics copyWith({double? mass, double? stiffness, double? dampingRatio})
+ExpandableAnimationPhysics.curve: Curve get curve
+ExpandableAnimationPhysics.dampingRatio: final double dampingRatio
+ExpandableAnimationPhysics.description: SpringDescription get description
+ExpandableAnimationPhysics.hashCode: int get hashCode
+ExpandableAnimationPhysics.mass: final double mass
+ExpandableAnimationPhysics.maxSettleDuration: static const Duration maxSettleDuration
+ExpandableAnimationPhysics.reverseCurve: Curve get reverseCurve
+ExpandableAnimationPhysics.reverseDescription: SpringDescription get reverseDescription
+ExpandableAnimationPhysics.reverseSettleDuration: Duration get reverseSettleDuration
+ExpandableAnimationPhysics.settleDuration: Duration get settleDuration
+ExpandableAnimationPhysics.smooth: static const ExpandableAnimationPhysics smooth
+ExpandableAnimationPhysics.snappy: static const ExpandableAnimationPhysics snappy
+ExpandableAnimationPhysics.stiffness: final double stiffness
+ExpandableAnimationPhysics.toString: String toString()
+ExpandableAnimationPhysics: class ExpandableAnimationPhysics
+ExpandableAnimationSlot.ExpandableAnimationSlot.new: ExpandableAnimationSlot({Key? key, required Object tag, required Widget child, BoxFit fit = BoxFit.cover, BorderRadius borderRadius = BorderRadius.zero})
+ExpandableAnimationSlot.borderRadius: final BorderRadius borderRadius
+ExpandableAnimationSlot.child: final Widget child
+ExpandableAnimationSlot.createState: State<ExpandableAnimationSlot> createState()
+ExpandableAnimationSlot.fit: final BoxFit fit
+ExpandableAnimationSlot.tag: final Object tag
+ExpandableAnimationSlot: class ExpandableAnimationSlot extends StatefulWidget
+ExpandableAnimationTheme.ExpandableAnimationTheme.new: ExpandableAnimationTheme({Key? key, required ExpandableAnimationThemeData data, required Widget child})
+ExpandableAnimationTheme.data: final ExpandableAnimationThemeData data
+ExpandableAnimationTheme.maybeOf: static ExpandableAnimationThemeData? maybeOf(BuildContext context)
+ExpandableAnimationTheme.of: static ExpandableAnimationThemeData of(BuildContext context)
+ExpandableAnimationTheme.updateShouldNotify: bool updateShouldNotify(ExpandableAnimationTheme oldWidget)
+ExpandableAnimationTheme.wrap: Widget wrap(BuildContext context, Widget child)
+ExpandableAnimationTheme: class ExpandableAnimationTheme extends InheritedTheme
+ExpandableAnimationThemeData.==: bool ==(Object other)
+ExpandableAnimationThemeData.ExpandableAnimationThemeData.new: ExpandableAnimationThemeData({ExpandableAnimationMode? mode, Duration? duration, Duration? reverseDuration, Curve? curve, Curve? reverseCurve, ExpandableAnimationPhysics? physics, BorderRadius? borderRadius, BorderRadius? expandedBorderRadius, Color? collapsedColor, Color? expandedColor, Color? backgroundColor, double? backgroundOpacity, double? backgroundBlur, bool? dismissOnBackgroundTap, bool? enableDragToDismiss, ExpandableAnimationGestureConfig? gestureConfig, bool? hideSourceWhileExpanded, bool? useRootNavigator, bool? respectReducedMotion, Widget Function(BuildContext, Animation<double>, Widget, Widget)? transitionBuilder, String? backgroundSemanticLabel, double? hoverScale})
+ExpandableAnimationThemeData.backgroundBlur: final double? backgroundBlur
+ExpandableAnimationThemeData.backgroundColor: final Color? backgroundColor
+ExpandableAnimationThemeData.backgroundOpacity: final double? backgroundOpacity
+ExpandableAnimationThemeData.backgroundSemanticLabel: final String? backgroundSemanticLabel
+ExpandableAnimationThemeData.borderRadius: final BorderRadius? borderRadius
+ExpandableAnimationThemeData.collapsedColor: final Color? collapsedColor
+ExpandableAnimationThemeData.copyWith: ExpandableAnimationThemeData copyWith({ExpandableAnimationMode? mode, Duration? duration, Duration? reverseDuration, Curve? curve, Curve? reverseCurve, ExpandableAnimationPhysics? physics, BorderRadius? borderRadius, BorderRadius? expandedBorderRadius, Color? collapsedColor, Color? expandedColor, Color? backgroundColor, double? backgroundOpacity, double? backgroundBlur, bool? dismissOnBackgroundTap, bool? enableDragToDismiss, ExpandableAnimationGestureConfig? gestureConfig, bool? hideSourceWhileExpanded, bool? useRootNavigator, bool? respectReducedMotion, Widget Function(BuildContext, Animation<double>, Widget, Widget)? transitionBuilder, String? backgroundSemanticLabel, double? hoverScale})
+ExpandableAnimationThemeData.curve: final Curve? curve
+ExpandableAnimationThemeData.debugFillProperties: void debugFillProperties(DiagnosticPropertiesBuilder properties)
+ExpandableAnimationThemeData.dismissOnBackgroundTap: final bool? dismissOnBackgroundTap
+ExpandableAnimationThemeData.duration: final Duration? duration
+ExpandableAnimationThemeData.enableDragToDismiss: final bool? enableDragToDismiss
+ExpandableAnimationThemeData.expandedBorderRadius: final BorderRadius? expandedBorderRadius
+ExpandableAnimationThemeData.expandedColor: final Color? expandedColor
+ExpandableAnimationThemeData.gestureConfig: final ExpandableAnimationGestureConfig? gestureConfig
+ExpandableAnimationThemeData.hashCode: int get hashCode
+ExpandableAnimationThemeData.hideSourceWhileExpanded: final bool? hideSourceWhileExpanded
+ExpandableAnimationThemeData.hoverScale: final double? hoverScale
+ExpandableAnimationThemeData.merge: ExpandableAnimationThemeData merge(ExpandableAnimationThemeData? other)
+ExpandableAnimationThemeData.mode: final ExpandableAnimationMode? mode
+ExpandableAnimationThemeData.physics: final ExpandableAnimationPhysics? physics
+ExpandableAnimationThemeData.respectReducedMotion: final bool? respectReducedMotion
+ExpandableAnimationThemeData.reverseCurve: final Curve? reverseCurve
+ExpandableAnimationThemeData.reverseDuration: final Duration? reverseDuration
+ExpandableAnimationThemeData.transitionBuilder: final Widget Function(BuildContext, Animation<double>, Widget, Widget)? transitionBuilder
+ExpandableAnimationThemeData.useRootNavigator: final bool? useRootNavigator
+ExpandableAnimationThemeData: class ExpandableAnimationThemeData with Diagnosticable
+ExpandableAnimationTransitionBuilder: typedef ExpandableAnimationTransitionBuilder = Widget Function(BuildContext, Animation<double>, Widget, Widget)
+ExpandableAnimationZoomable.ExpandableAnimationZoomable.new: ExpandableAnimationZoomable({Key? key, required Widget child, double minScale = 1.0, double maxScale = 4.0, double doubleTapScale = 2.5, bool enableDoubleTapZoom = true, TransformationController? transformationController, void Function(double)? onScaleChanged, Clip clipBehavior = Clip.hardEdge})
+ExpandableAnimationZoomable.child: final Widget child
+ExpandableAnimationZoomable.clipBehavior: final Clip clipBehavior
+ExpandableAnimationZoomable.createState: State<ExpandableAnimationZoomable> createState()
+ExpandableAnimationZoomable.doubleTapScale: final double doubleTapScale
+ExpandableAnimationZoomable.enableDoubleTapZoom: final bool enableDoubleTapZoom
+ExpandableAnimationZoomable.maxScale: final double maxScale
+ExpandableAnimationZoomable.minScale: final double minScale
+ExpandableAnimationZoomable.onScaleChanged: final void Function(double)? onScaleChanged
+ExpandableAnimationZoomable.transformationController: final TransformationController? transformationController
+ExpandableAnimationZoomable: class ExpandableAnimationZoomable extends StatefulWidget
+ExpandedBoundsContext.==: bool ==(Object other)
+ExpandedBoundsContext.ExpandedBoundsContext.new: ExpandedBoundsContext({required Size overlaySize, required EdgeInsets padding, required Rect sourceRect, EdgeInsets viewInsets = EdgeInsets.zero})
+ExpandedBoundsContext.hashCode: int get hashCode
+ExpandedBoundsContext.overlaySize: final Size overlaySize
+ExpandedBoundsContext.padding: final EdgeInsets padding
+ExpandedBoundsContext.safeArea: Rect get safeArea
+ExpandedBoundsContext.sourceRect: final Rect sourceRect
+ExpandedBoundsContext.toString: String toString()
+ExpandedBoundsContext.viewInsets: final EdgeInsets viewInsets
+ExpandedBoundsContext.visibleArea: Rect get visibleArea
+ExpandedBoundsContext: class ExpandedBoundsContext
+ExpandedBoundsResolver: typedef ExpandedBoundsResolver = Rect Function(ExpandedBoundsContext)
+SpringCurve.SpringCurve.new: SpringCurve(SpringDescription spring)
+SpringCurve.spring: final SpringDescription spring
+SpringCurve.toString: String toString()
+SpringCurve.transformInternal: double transformInternal(double t)
+SpringCurve: class SpringCurve extends Curve

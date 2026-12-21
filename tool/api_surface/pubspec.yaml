@@ -1,0 +1,10 @@
+name: api_surface
+description: Prints the public API of expandable_animation for the API snapshot check.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  # Pinned to one major version: the element model changes between majors.
+  analyzer: ^14.8.0
