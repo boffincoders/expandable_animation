@@ -6,6 +6,9 @@ import 'package:flutter/widgets.dart';
 /// `ExpandableAnimationGestureConfig.dismissDirections`. The default is
 /// [down] only.
 ///
+/// Directions are physical: [left] and [right] mean the same screen edges in
+/// left-to-right and right-to-left layouts, like the drag that triggers them.
+///
 /// ```dart
 /// const ExpandableAnimationGestureConfig(
 ///   dismissDirections: {
@@ -25,11 +28,15 @@ enum ExpandableAnimationDismissDirection {
   up,
 
   /// Drag towards the left edge. With horizontally scrolling content, such as
-  /// a `PageView`, dismissal starts when the content is pulled past its end.
+  /// a `PageView`, dismissal starts when the content is pulled past the edge
+  /// on its right: the last page in a left-to-right layout, the first page in
+  /// a right-to-left layout.
   left,
 
   /// Drag towards the right edge. With horizontally scrolling content,
-  /// dismissal starts when the content is pulled past its start.
+  /// dismissal starts when the content is pulled past the edge on its left:
+  /// the first page in a left-to-right layout, the last page in a
+  /// right-to-left layout.
   right;
 
   /// The axis the drag moves along.
