@@ -212,6 +212,9 @@ controller.dispose();</code></pre>
     <li>Focus moves into the expanded view and returns afterwards; screen readers get a dismiss action.</li>
     <li>Content is not interactive and hidden from screen readers until the expansion finishes.</li>
     <li>Reduced motion makes transitions instant when <code>respectReducedMotion</code> is on.</li>
+    <li>Tests cover right-to-left layouts, 2x text, keyboard focus moving into the view and back, and
+      Flutter's tap target, label and contrast guidelines on an example card and expanded page. Checks with
+      VoiceOver and TalkBack on devices are planned.</li>
   </ul>
 
   <h2 id="performance">Performance</h2>

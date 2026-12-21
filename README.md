@@ -356,6 +356,8 @@ and back-button dismissals.
 Each drag locks to the axis it starts on. With `dismissDirections` such as
 `{down, up}` or `{left, right}`, vertical lists dismiss when pulled past
 either end and a `PageView` dismisses when swiped past its first or last page.
+Directions are physical: `left` and `right` are the same screen edges in
+right-to-left layouts, where a `PageView`'s first page is on the right.
 
 When a drag dismisses the view, the collapse continues at the speed the finger
 left the screen and eases into place with a critically damped spring: your
@@ -562,6 +564,10 @@ platform channels other than optional haptic feedback.
   `'Close'`); pass a localized string.
 - With `respectReducedMotion` (default), transitions are instant when the
   platform requests reduced motion.
+- Tests cover right-to-left layouts, 2x text, keyboard focus moving into the
+  view and back, and Flutter's tap target, label and contrast guidelines on
+  an example card and expanded page. Checks with VoiceOver and TalkBack on
+  devices are planned.
 - Always offer a visible close button: drag-to-dismiss is not discoverable for
   everyone.
 

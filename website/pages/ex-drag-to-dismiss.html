@@ -74,7 +74,9 @@ schema: article
   <p>Vertical lists inside the expanded view keep scrolling normally. The dismiss gesture only starts when a
   list that is already at its top is pulled further down, and it hands control back if the user drags up
   again. Horizontal scrollables, such as a <code>PageView</code>, are only involved when <code>left</code> or
-  <code>right</code> is allowed: then swiping past the first or last page dismisses. Set
+  <code>right</code> is allowed: then swiping past the first or last page dismisses. Directions are
+  physical: in a right-to-left layout the first page is on the right, so it dismisses with
+  <code>left</code>. Set
   <code>dismissFromScrollableContent: false</code> to dismiss only from non-scrolling areas.</p>
 
   <h2>Preventing a dismissal</h2>

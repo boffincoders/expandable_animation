@@ -3,6 +3,18 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Fixed: the overscroll glow or stretch showed while dragging to dismiss past
+  the first page of a right-to-left `PageView` or the start of a reversed
+  list.
+- Docs: `left` and `right` dismiss directions are physical screen
+  directions, also in right-to-left layouts.
+- Tests for right-to-left layouts, 2x text, keyboard focus and Flutter's
+  accessibility guidelines.
+- CI: the public API is checked against a committed snapshot, and the
+  example's integration tests run in Chrome and on Linux and Windows desktop.
+
 ## 0.6.2
 
 - README: banner and more badges, recipes for common transitions, an FAQ and
