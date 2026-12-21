@@ -78,6 +78,11 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
   /// The direction the current drag dismisses in, once it has moved.
   ExpandableAnimationDismissDirection? _dragDirection;
 
+  /// Direction of the expanded content's top-level scrollable, from its last
+  /// scroll notification. Overscroll indicator notifications only say which
+  /// edge they are at, not where that edge is on screen.
+  AxisDirection? _scrollAxisDirection;
+
   /// Slots registered in the collapsed and expanded layers.
   final SlotRegistry _collapsedSlots = SlotRegistry();
   final SlotRegistry _expandedSlots = SlotRegistry();
@@ -438,6 +443,9 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
   bool _handleScrollNotification(ScrollNotification notification) {
     final ScrollMetrics metrics = notification.metrics;
     final Axis axis = metrics.axis;
+    if (notification.depth == 0) {
+      _scrollAxisDirection = metrics.axisDirection;
+    }
     if (!_gestures.dismissFromScrollableContent ||
         notification.depth != 0 ||
         !_gestures.allowsAxis(axis) ||
@@ -476,18 +484,45 @@ class _ExpandedSurfaceState extends State<ExpandedSurface>
     return false;
   }
 
+  /// The direction the finger moves when it pulls content past its
+  /// [leading] or trailing edge. The leading edge is where scrolling starts:
+  /// the top of a list, the right of a right-to-left page view, the bottom
+  /// of a reversed list.
+  static ExpandableAnimationDismissDirection _pullDirection(
+    AxisDirection axisDirection, {
+    required bool leading,
+  }) {
+    final ExpandableAnimationDismissDirection pastStart =
+        switch (axisDirection) {
+      AxisDirection.down => ExpandableAnimationDismissDirection.down,
+      AxisDirection.up => ExpandableAnimationDismissDirection.up,
+      AxisDirection.right => ExpandableAnimationDismissDirection.right,
+      AxisDirection.left => ExpandableAnimationDismissDirection.left,
+    };
+    if (leading) {
+      return pastStart;
+    }
+    return switch (pastStart) {
+      ExpandableAnimationDismissDirection.down =>
+        ExpandableAnimationDismissDirection.up,
+      ExpandableAnimationDismissDirection.up =>
+        ExpandableAnimationDismissDirection.down,
+      ExpandableAnimationDismissDirection.right =>
+        ExpandableAnimationDismissDirection.left,
+      ExpandableAnimationDismissDirection.left =>
+        ExpandableAnimationDismissDirection.right,
+    };
+  }
+
   bool _handleIndicatorNotification(
     OverscrollIndicatorNotification notification,
   ) {
-    final Set<ExpandableAnimationDismissDirection> directions =
-        _gestures.dismissDirections;
-    // The leading edge of a regular scrollable is its top or start: pulling
-    // past it moves the finger down or right.
-    final bool edgeAllowed = notification.leading
-        ? directions.contains(ExpandableAnimationDismissDirection.down) ||
-            directions.contains(ExpandableAnimationDismissDirection.right)
-        : directions.contains(ExpandableAnimationDismissDirection.up) ||
-            directions.contains(ExpandableAnimationDismissDirection.left);
+    final bool edgeAllowed = _gestures.dismissDirections.contains(
+      _pullDirection(
+        _scrollAxisDirection ?? AxisDirection.down,
+        leading: notification.leading,
+      ),
+    );
     if (notification.depth == 0 &&
         (_dragging ||
             (_canDrag &&

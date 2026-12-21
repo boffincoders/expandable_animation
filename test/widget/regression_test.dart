@@ -22,6 +22,9 @@
 // | 0.6.0    | ExpandableAnimationZoomable leaked a CurvedAnimation  | zoom_and_velocity_test.dart: "zooms back   |
 // |          | per zoom animation                                    | out while the view collapses" (leak        |
 // |          |                                                       | tracker, test/flutter_test_config.dart)    |
+// | 0.7.0    | the overscroll indicator was not suppressed during a  | accessibility_rtl_test.dart: "a right-to-  |
+// |          | dismiss drag past the start of a right-to-left or     | left PageView ..." and "a reversed list    |
+// |          | reversed scrollable                                   | ..."                                       |
 //
 // ignore_for_file: unawaited_futures
 
