@@ -548,7 +548,7 @@ platform channels other than optional haptic feedback.
 | --- | --- |
 | Android | Integration tests pass on a physical phone (Android 13) and the Android emulator (Android 17). |
 | iOS / iPadOS | Integration tests pass on a physical iPhone 12 (iOS 27), a physical iPad (9th generation, iPadOS 27) and the iOS Simulator. On the iPad the rotation tests ran with the device turned by hand, because iPadOS did not apply the tests' orientation requests (the example app supports multitasking); Split View and Stage Manager resizing are not yet validated. |
-| Web | Integration tests pass in headless Chrome in CI; the live demo was tested manually in Chrome with a mouse. Touch input in phone browsers is not yet validated. |
+| Web | Integration tests pass in headless Chrome in CI. The live demo was tested by hand in desktop Chrome with a mouse, and with touch (tap to expand, drag to dismiss) in Safari on an iPhone 12 (iOS 27) and Chrome on an Android 13 phone. |
 | macOS | Example app builds and its integration tests pass on macOS desktop. |
 | Windows | Integration tests pass on Windows desktop in CI (GitHub's windows-latest runner). |
 | Linux | Integration tests pass on Linux desktop in CI (GitHub's ubuntu-latest runner, under Xvfb). |

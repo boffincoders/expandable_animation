@@ -15,7 +15,8 @@ All notable changes to this package are documented here. This project follows
   VoiceOver (iPhone 12, iOS 27) and TalkBack (Android 13).
 - CI: the public API is checked against a committed snapshot, and the
   example's integration tests run in Chrome and on Linux and Windows desktop,
-  and pass there. README platform table updated from these runs.
+  and pass there. The live demo was checked with touch in Safari (iPhone)
+  and Chrome (Android). README platform table updated from these results.
 
 ## 0.6.2
 
