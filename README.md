@@ -566,8 +566,10 @@ platform channels other than optional haptic feedback.
   platform requests reduced motion.
 - Tests cover right-to-left layouts, 2x text, keyboard focus moving into the
   view and back, and Flutter's tap target, label and contrast guidelines on
-  an example card and expanded page. Checks with VoiceOver and TalkBack on
-  devices are planned.
+  an example card and expanded page. The example app was checked by hand with
+  VoiceOver on an iPhone 12 (iOS 27) and TalkBack on an Android 13 phone:
+  labels, focus moving into the view and back, closing by button and by
+  gesture, the largest text size and reduced motion.
 - Always offer a visible close button: drag-to-dismiss is not discoverable for
   everyone.
 
