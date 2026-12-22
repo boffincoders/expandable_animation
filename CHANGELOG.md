@@ -13,7 +13,8 @@ All notable changes to this package are documented here. This project follows
 - Tests for right-to-left layouts, 2x text, keyboard focus and Flutter's
   accessibility guidelines.
 - CI: the public API is checked against a committed snapshot, and the
-  example's integration tests run in Chrome and on Linux and Windows desktop.
+  example's integration tests run in Chrome and on Linux and Windows desktop,
+  and pass there. README platform table updated from these runs.
 
 ## 0.6.2
 
