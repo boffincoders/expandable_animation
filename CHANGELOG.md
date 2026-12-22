@@ -3,7 +3,7 @@
 All notable changes to this package are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.7.0
 
 - Fixed: the overscroll glow or stretch showed while dragging to dismiss past
   the first page of a right-to-left `PageView` or the start of a reversed
